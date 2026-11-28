@@ -1,0 +1,11 @@
+This repository contains components under multiple licenses.
+
+The project's own tools, documentation and original source files are provided
+under the Apache License, Version 2.0. See licenses/Apache-2.0.txt.
+
+Upstream source and the Linux kernel retain their existing notices and
+licenses. The kernel repository includes its COPYING and LICENSES files.
+
+Proprietary binaries and firmware are not relicensed by this repository.
+See docs/LICENSING.md and the complete included Qualcomm firmware terms.
+No blanket open-source license applies to the compiled OS or recovery image.

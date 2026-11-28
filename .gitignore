@@ -1,0 +1,23 @@
+.DS_Store
+__pycache__/
+*.pyc
+/logs/
+/unpacked/
+/dist/
+/release/*.tar.gz
+/release/*.img.gz
+*.backup
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+
+# Local source checkouts, tablet evidence and build-server files
+/android/
+/blobs/
+/kernel-maint/
+/research/
+/work/
+/sync*.log
+/sync.sh

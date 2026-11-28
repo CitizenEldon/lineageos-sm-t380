@@ -1,0 +1,98 @@
+{
+  ".gitattributes": {
+    "bytes": 204,
+    "sha256": "21a515b7a9adebf555855d0b704391393dc92f7e75850b81a3131212dfda083c"
+  },
+  ".gitignore": {
+    "bytes": 271,
+    "sha256": "944c6e6bf1ef54d8a2c8090b9b154d2f5fa5fea8c4a289b78bdf06653172bd00"
+  },
+  "AGENTS.md": {
+    "bytes": 928,
+    "sha256": "36a0aca39b3e8946c9994c71641fe09b3bcc53d8e865ba3b2c0235b821ab0c46"
+  },
+  "LICENSE": {
+    "bytes": 577,
+    "sha256": "f756164271f13e6deeb1084eaa54e7cf142de10826c68750e893e1a1135e5162"
+  },
+  "README.md": {
+    "bytes": 2847,
+    "sha256": "7fb09a1e3cc06adc2405a2668d1a6a87fb3efc46fe3b5a1d20fb9c4409c0dd28"
+  },
+  "docs/AGENT-INSTALL.md": {
+    "bytes": 6119,
+    "sha256": "2ec712ce6dbe5a7a9e0a50f76748254fd7fb566570c4bcc9f278f71efa6c535b"
+  },
+  "docs/INSTALL.md": {
+    "bytes": 25366,
+    "sha256": "443d01d248d018898c17a26d928b45304a7acd80f3f2d2bf5007bd4ec3863810"
+  },
+  "docs/LICENSING.md": {
+    "bytes": 1064,
+    "sha256": "4afe13654d3ac3875cec9218818ef0608c6b3c10347c490355ebbcb203a0da3d"
+  },
+  "docs/RELEASE-NOTES.md": {
+    "bytes": 10703,
+    "sha256": "35ed4913cefe02ec1b81ddb95ef50a77a93a1480eec7be9e39294d0d92c5b135"
+  },
+  "docs/dev/HARDWARE.md": {
+    "bytes": 8330,
+    "sha256": "112b0652e2953aac5141861ba3bcd56c1b624a9cf2d88a4ee6f8407cdc5c3eaf"
+  },
+  "docs/dev/HUMAN-CHECKLIST.md": {
+    "bytes": 5331,
+    "sha256": "88d68eb1ba527b458a86573ff3fecb0455d0f11b9d1d15eb82d19ec0a6e07d08"
+  },
+  "docs/dev/RUNBOOK.md": {
+    "bytes": 14596,
+    "sha256": "537f50face45513e02db032be6ca621375d8ca7544a2d17142ef0d19acb5c20a"
+  },
+  "licenses/Apache-2.0.txt": {
+    "bytes": 11358,
+    "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+  },
+  "licenses/Linux-kernel-COPYING.txt": {
+    "bytes": 423,
+    "sha256": "ee5808b032a67f587d3541099d46de34f5bec8cd5976114ba07f1299ee6001ff"
+  },
+  "licenses/Qualcomm-NOTICE.txt": {
+    "bytes": 23966,
+    "sha256": "fa43e1b9a13b341a07adca9dbe73d0f9072d7966fdfe811c01f0dd2872d7309a"
+  },
+  "licenses/Qualcomm-firmware.txt": {
+    "bytes": 13962,
+    "sha256": "be904cd28cb292b80cdb6cf412ab0d9159d431671e987ad433c1f62e0988a9bc"
+  },
+  "local_manifests/gta2swifi.xml": {
+    "bytes": 776,
+    "sha256": "b866508bba0be491fe3a2925189d74194e2eec4bbface238bb016c337553bebd"
+  },
+  "tools/agent_installer.py": {
+    "bytes": 37173,
+    "sha256": "9750275334b69f2f6c2bec985c7724c8fc1509a9fbed730d54012732fd851e4a"
+  },
+  "tools/check-connectivity.py": {
+    "bytes": 6300,
+    "sha256": "e983e8e9427794e1d5407e5702f1938234075d7cec326074923d0f5a22613729"
+  },
+  "tools/hwcheck.py": {
+    "bytes": 49370,
+    "sha256": "bdfd5be884cfaf546e3749d04fd00088f92d1b44e17d74fbb8b3e44a44a89287"
+  },
+  "tools/install.ps1": {
+    "bytes": 1158,
+    "sha256": "f51e46c468fad3dc0814f38a9190f1a399d44ea71413ba61b61175212f55fbb4"
+  },
+  "tools/install.sh": {
+    "bytes": 478,
+    "sha256": "4358595c07a328bcddc7a5a27c01c3427af3c0bdd75b1f42c81c8b653545bffe"
+  },
+  "tools/source-identity.py": {
+    "bytes": 8439,
+    "sha256": "381d8e604b475f55528e08ce4b8124e4d452a90c97f4cafa3db27b8e8725bdda"
+  },
+  "tools/windows-usb.ps1": {
+    "bytes": 2414,
+    "sha256": "c0fed8904c285ee9f5f4cc27b7d60091352fab335c77e34137450c97b9f3769b"
+  }
+}

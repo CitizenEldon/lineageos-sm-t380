@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<manifest>
+  <project remote="github" name="LineageOS/android_hardware_sony_timekeep"
+           path="hardware/sony/timekeep" revision="refs/heads/lineage-24.0" />
+  <project remote="github" name="CitizenEldon/android_device_samsung_gta2swifi"
+           path="device/samsung/gta2swifi" revision="refs/heads/lineage-24.0" />
+  <project remote="github" name="CitizenEldon/android_kernel_samsung_msm8937"
+           path="kernel/samsung/msm8937" revision="refs/heads/lineage-24.0" />
+  <!-- Omit this project when generating vendor files from a local dump. -->
+  <project remote="github" name="CitizenEldon/proprietary_vendor_samsung_gta2swifi"
+           path="vendor/samsung/gta2swifi" revision="refs/heads/lineage-24.0" />
+</manifest>
