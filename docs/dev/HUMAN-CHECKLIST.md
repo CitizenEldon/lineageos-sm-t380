@@ -9,10 +9,10 @@ Use the [hardware results](../RELEASE-NOTES.md#hardware-on-the-test-tablet) to c
 - [ ] **Microphone and headset.** Keep the top-edge hole near the headphone jack clear. Listen to speech recorded at arm’s length. Check wired headset microphone routing and buttons, and Bluetooth call audio.
 - [ ] **Camera flash.** Compare automatic flash with Samsung stock under the same indoor lighting if available.
 - [ ] **Location and card options.** Check location-based time zone and adopted storage.
-- [ ] **Overnight battery loss.** Before bed, record the time and charge level. Unplug USB, leave saved Wi-Fi on, and turn the screen off. In the morning, record the time, charge level, and any restarts.
-- [ ] **Charging.** Observe charging on a 5 V wall adapter and the charging screen with the tablet powered off. Record battery runtime and learned capacity separately if measured.
+- [ ] **Overnight battery loss.** With Wireless debugging off, record the time and charge level. Unplug USB, leave saved Wi-Fi on, and turn the screen off. In the morning, record the time, charge level, and any restarts.
+- [ ] **Charging.** Check whether charging resumes when the battery falls to the limit on the release. Observe charging on a 5 V wall adapter and the charging screen with the tablet powered off. Record battery runtime and learned capacity separately if measured.
 - [ ] **Protected video.** Try playback with a commercial service if available. The Widevine L3 test clip covers only test content.
-- [ ] **Install and stock restore.** Back up the tablet and follow the [installation guide](../INSTALL.md). Record the starting software, host, Recovery title, format and sideload results, first boot, and any stop. For a supported same-key update, check data retention separately. For an authorized stock restore, check Samsung setup, build, Recovery, Wi-Fi, and USB.
+- [ ] **Install and stock restore.** The Windows 11 install from Samsung Android and the Debian Heimdall restore have hardware results on one previously unlocked XAR tablet. Back up the tablet and follow the [installation guide](../INSTALL.md). Record the starting software, host, Recovery title, format and sideload results, first boot, and any stop. For a supported same-key update, check data retention separately. For an authorized stock restore, check Samsung setup, build, Recovery, Wi-Fi, and USB.
 - [ ] **USB drive.** The physical exFAT file test used a different USB kernel. Reconnect and raw-read checks used another drive. On release software, plug in a known exFAT drive, open a file, and eject the drive. Reconnect the computer and check charging, file transfer, and authorized adb. Android detects the tested HFS+ drive but cannot open its files.
 
 ## Checks to repeat for each build

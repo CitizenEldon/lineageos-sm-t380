@@ -1,10 +1,12 @@
 # LineageOS 24.0 for Samsung SM-T380
 
-This unofficial Android 17 release supports the **Galaxy Tab A 8.0 (2017) Wi-Fi, 16 GB SM-T380, board revision 05** (`gta2swifi`). Tests cover one tablet with Samsung Android 9 firmware and bootloader `T380DXS4CUD3`. Other boards, capacities, regions, and firmware are unverified. Do not install on the LTE SM-T385.
+This unofficial Android 17 release supports the **Galaxy Tab A 8.0 (2017) Wi-Fi, 16 GB SM-T380, board revision 05** (`gta2swifi`). Tests cover one US (XAR) tablet with Samsung Android 9 firmware and bootloader `T380DXS4CUD3`. Other boards, capacities, regions, and firmware are unverified. Do not install on the LTE SM-T385.
 
-**A first install erases internal storage and permanently trips the Samsung Knox warranty flag.** Check that you can open your backup on another device. If OEM unlocking is unavailable, keep Samsung Android powered on with working Wi-Fi and automatic date and time. The reported wait is up to seven days of uninterrupted uptime. The duration and outcome on this model are unknown. Avoid repeated resets. [Install, update, or restore Samsung software](docs/INSTALL.md)
+**A first install erases internal storage and permanently trips the Samsung Knox warranty flag.** Check that you can open your backup on another device.
 
-In build **1795815178**, the English welcome title fits in portrait and landscape. The Windows installer completed on an unlocked LineageOS tablet using the same kernel and different welcome and Settings screens. A fresh Windows install of this release and an install from Samsung software remain untested on hardware. [Hardware results and known issues](docs/RELEASE-NOTES.md) · [Release files and installer test](https://github.com/CitizenEldon/lineageos-sm-t380/releases/tag/24.0-20261127)
+If **OEM unlocking** is missing or Download Mode shows **KG STATE: Prenormal**, stay on Samsung Android, join Wi-Fi with automatic date and time on, and check both again. This cleared the lock on the test tablet, which had been unlocked before, had no SIM, and had never been on a carrier or payment plan. Other tablets may need the reported wait of up to seven days of uninterrupted uptime. Avoid repeated resets. A tablet that has never been unlocked is untested. [Install, update, or restore Samsung software](docs/INSTALL.md)
+
+In build **1795815178**, the English welcome title fits in portrait and landscape. The Windows 11 installer downloaded and verified this release and completed all ten steps from Samsung Android 9 on the previously unlocked tablet. Heimdall on Debian 13 restored Samsung Android 9 with the XAR firmware. [Hardware results and known issues](docs/RELEASE-NOTES.md) · [Release files and installer test](https://github.com/CitizenEldon/lineageos-sm-t380/releases/tag/24.0-20261127)
 
 ## Install with your AI agent
 

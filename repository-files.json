@@ -16,32 +16,32 @@
     "sha256": "f756164271f13e6deeb1084eaa54e7cf142de10826c68750e893e1a1135e5162"
   },
   "README.md": {
-    "bytes": 2847,
-    "sha256": "7fb09a1e3cc06adc2405a2668d1a6a87fb3efc46fe3b5a1d20fb9c4409c0dd28"
+    "bytes": 3056,
+    "sha256": "7ccacc5a881f7ed065ecf402497214199b2be2e4fcaaa7d9dfab24786c526052"
   },
   "docs/AGENT-INSTALL.md": {
     "bytes": 6119,
     "sha256": "2ec712ce6dbe5a7a9e0a50f76748254fd7fb566570c4bcc9f278f71efa6c535b"
   },
   "docs/INSTALL.md": {
-    "bytes": 25366,
-    "sha256": "443d01d248d018898c17a26d928b45304a7acd80f3f2d2bf5007bd4ec3863810"
+    "bytes": 27153,
+    "sha256": "2a9827f66ebf3d46b8a7c9537b995cfdc4b5ba14740e2442d3b3757bcd9410eb"
   },
   "docs/LICENSING.md": {
     "bytes": 1064,
     "sha256": "4afe13654d3ac3875cec9218818ef0608c6b3c10347c490355ebbcb203a0da3d"
   },
   "docs/RELEASE-NOTES.md": {
-    "bytes": 10703,
-    "sha256": "35ed4913cefe02ec1b81ddb95ef50a77a93a1480eec7be9e39294d0d92c5b135"
+    "bytes": 13221,
+    "sha256": "96ba1fde27ce70753e5cda10ba5aec527f399797035160db3247f3b96aac5c0c"
   },
   "docs/dev/HARDWARE.md": {
-    "bytes": 8330,
-    "sha256": "112b0652e2953aac5141861ba3bcd56c1b624a9cf2d88a4ee6f8407cdc5c3eaf"
+    "bytes": 8807,
+    "sha256": "8d4ea3fe32bcaa61a5d5735428e206387ac3ded6ab276c3cc4cbbfd7eb90a788"
   },
   "docs/dev/HUMAN-CHECKLIST.md": {
-    "bytes": 5331,
-    "sha256": "88d68eb1ba527b458a86573ff3fecb0455d0f11b9d1d15eb82d19ec0a6e07d08"
+    "bytes": 5568,
+    "sha256": "f1a1c68c16c1fda73b1d60ea1e27a28e1d0468ec4a20308cba020b422623c415"
   },
   "docs/dev/RUNBOOK.md": {
     "bytes": 14596,
