@@ -1,10 +1,16 @@
-# Develop and test the SM-T380 port
+# Build and test LineageOS for the SM-T380
 
-Use this procedure to build and sign LineageOS for the 16 GB SM-T380, board revision 05, with CUD3 firmware. Release **1795815178** passes ZIP and Recovery signature and content checks. Extraction from the listed inputs reproduces all 309 proprietary files and four generated build files. For tablet results and limits, see the [release notes](../RELEASE-NOTES.md) and the [release test record](https://github.com/CitizenEldon/lineageos-sm-t380/releases/tag/24.0-20261127).
+This guide is for developers. It builds and signs LineageOS 24.0 for the 16 GB SM-T380, board revision 05, with Samsung CUD3 firmware, and then tests the result. To install the published release, use the [install guide](../INSTALL.md) instead.
+
+The project has four repositories. This one, called the *hub* below, holds the documents, the installer, the checking tools and the [local manifest](../../local_manifests/gta2swifi.xml). The manifest names the other three: the device tree, the kernel and the vendor repository, which holds an extractor and file lists but no proprietary files.
+
+You need an x86-64 Linux computer with a case-sensitive filesystem, 400 GB of free SSD space and 32 GB of RAM, the Repo tool, Git LFS, the Android host build packages, and the Samsung CUD3 firmware plus the donor files named in the device repository’s `SOURCES.md`. A full build from a fresh public checkout has not been tested on such a computer.
+
+Release **1795815178** passes the signature and content checks for the ZIP and Recovery. Extraction from the listed inputs reproduces all 309 proprietary files and four generated build files. Tablet results are in the [release notes](../RELEASE-NOTES.md).
 
 ## Sync a separate checkout
 
-Start in the hub checkout on x86-64 Linux. Use a case-sensitive filesystem, Repo, Git LFS, and the Android host build packages. Allow 400 GB of free SSD space and 32 GB of RAM. A full build from a fresh public checkout on this hardware remains untested. The source tree supplies Java and Clang.
+Start in the hub checkout. The source tree supplies Java and Clang.
 
 ```bash
 set -e
@@ -158,7 +164,7 @@ a reboot
 
 Preserve DATA and HIDDEN during an update. Never write EFS, modem or bootloader partitions during port installation. After Home appears, check `prop sys.boot_completed` (1), `prop ro.boot.boot_recovery` (0) and `prop ro.build.version.incremental` (the value in `want`). Unlock the existing user and open a previously saved file.
 
-## Test an update
+## Test a build
 
 From the hub root, list the checks and select groups for your development tablet. The checker requires a userdebug target. The last line contains JSON. Exit status 0 means all selected observations passed, 1 means a measured failure, and 2 means evidence is missing.
 
@@ -173,7 +179,42 @@ Check SELinux while the kernel log includes startup. Check for denials after usi
 
 Open Camera, take a photo, wait for the thumbnail, then open Gallery and return. Repeat for both lenses and orientations. For USB transfer use the host file manager or the tablet’s **Download** folder. Write 1 MiB, compare the returned bytes and delete it. USB enumeration alone cannot establish a successful copy. For sleep, leave Wi-Fi connected and disconnect USB data. For scrolling, use the same All apps screen, 20 swipes and frame counter across runs.
 
-Use the [hands-on checklist](HUMAN-CHECKLIST.md) when a check needs a person. Delete only test files and apps. Restore the original settings, volume, network, USB mode, and Home screen. Record the source revisions, build, result, evidence, missing checks, and blockers.
+Use the [checks that need a person](#checks-that-need-equipment-or-a-person) below when a check cannot be automated. Delete only test files and apps. Restore the original settings, volume, network, USB mode, and Home screen. Record the source revisions, build, result, evidence, missing checks, and blockers.
+
+### Record each hands-on check
+
+Use an unlocked 16 GB SM-T380, board revision 05, with CUD3 firmware. Record the build, boot ID, starting settings, and test object. Describe what you saw or heard and mark each result pass, fail, or pending. Restore the settings and remove test files when finished. Compare with the [hardware results](../RELEASE-NOTES.md#what-works) and add new results there.
+
+### Checks that need equipment or a person
+
+- [ ] **Microphone and headset.** Keep the top-edge hole near the headphone jack clear. Listen to speech recorded at arm’s length. Check wired headset microphone routing and buttons, and Bluetooth call audio.
+- [ ] **Camera flash.** Compare automatic flash with Samsung stock under the same indoor lighting if available.
+- [ ] **Location and card options.** Check location-based time zone and adopted storage.
+- [ ] **Overnight battery loss.** With Wireless debugging off, record the time and charge level. Unplug USB, leave saved Wi-Fi on, and turn the screen off. In the morning, record the time, charge level, and any restarts.
+- [ ] **Charging.** Check whether charging resumes when the battery falls to the limit on the release. Observe charging on a 5 V wall adapter and the charging screen with the tablet powered off. Record battery runtime and learned capacity separately if measured.
+- [ ] **Protected video.** Try playback with a commercial service if available. The Widevine L3 test clip covers only test content.
+- [ ] **Install and stock restore.** The Windows 11 install from Samsung Android and the Debian Heimdall restore have hardware results on one previously unlocked XAR tablet. Back up the tablet and follow the [install guide](../INSTALL.md). Record the starting software, host, Recovery title, format and sideload results, first boot, and any stop. For a supported same-key update, check data retention separately. For an authorized stock restore, check Samsung setup, build, Recovery, Wi-Fi, and USB.
+- [ ] **USB drive.** The physical exFAT file test used a different USB kernel. Reconnect and raw-read checks used another drive. On release software, plug in a known exFAT drive, open a file, and eject the drive. Reconnect the computer and check charging, file transfer, and authorized adb. Android detects the tested HFS+ drive but cannot open its files.
+
+### Checks to repeat for each build
+
+- [ ] **Display and input.** Adjust brightness, drag into each corner, and scroll. Press Power, Home, Back, Recents, and both volume keys. Rotate and return to portrait. Look for the full Calculator answer and the two-row Home clock on a fresh layout. Check the Updater security label in portrait for wrapping.
+- [ ] **Camera and playback.** With each lens, take a photo, wait for the thumbnail, open Gallery, and return to Camera. Repeat in landscape. Play a 1080p AVC clip and a 720p HEVC clip. Seek, pause, and press Home in a player that supports picture-in-picture.
+- [ ] **USB file copy.** Select **File transfer**. From the desktop, copy a 1 MiB test file into **Download**, read it back, compare the bytes, and delete it. A host tool must use the folder handle from that session. Restore the previous USB mode and confirm authenticated debugging.
+- [ ] **Sleep, Wi-Fi, and memory.** Record the boot ID and suspend success count. Leave saved Wi-Fi on, disconnect USB data, and turn the screen off. After 60 seconds, wake the tablet, reconnect, and compare the counters and boot ID. Open a web page, switch between apps, and record stalls.
+- [ ] **Recovery and data.** During an authorized update, record the Recovery version, signature verification, and installation status. Require status 0. Reboot, unlock, and open an existing file. Record the Recovery update preference. With it on, check the replacement Recovery after Android’s first boot. For a same-provider update, unlock with the existing PIN and check the original files and protected app key.
+
+### Options for the automatic checks
+
+The checker needs Python 3.8 or later and Android Platform-Tools on Linux or macOS, and it targets development userdebug builds. Some check groups need preparation:
+
+| Check | What you need |
+| --- | --- |
+| Wi-Fi | Join a network. Use `--ping ADDRESS` for a host that answers ICMP. |
+| Audio and video | Stage matching `stagefright` and `slesTest_recBuffQueue` executables in the device path, native test directory, or `/data/local/tmp/`. Disconnect external audio routes before `audio.acoustic`. It uses a temporary microphone recording. Restore the original volume afterward. |
+| Camera and motion | Install matching CTS Verifier, grant Camera permission, close it, light both scenes, and put the tablet on a still stand. Check that a new photo opens in Gallery. |
+| Bluetooth and GPS | Use `--bt-name NAME` with a visible peer. Optional Linux pairing uses `--bluez-peer TABLET_MAC` and can create a persistent bond. Use `--bluez-source SOURCE` for incoming audio. For `--outdoors`, start a precise GPS request first. Check for a position fix. Satellite reports alone do not confirm one. |
+| Card and sleep | Use `--sd-inserted` for a backed-up portable card. Use `--suspend` only with USB data disconnected, a working separate debug transport, and a free RTC wake alarm or prepared `--external-wake` fixture. Otherwise use the manual sleep check above. |
 
 ## Match the publication sources to the signed files
 
@@ -208,4 +249,4 @@ Run the check against the receipt and signed files.
 python3 "$hub/tools/source-identity.py" --android "$tree" verify "$receipt" "$publication" "$dump" --ota "$ota"
 ```
 
-The verifier checks the OTA identity, device and kernel trees, extraction lists, and reconstructed vendor file paths, modes, and bytes. Save the result with the build. The hub release has one root commit. Its ID on the release page identifies the installer checkout. [Installation guide](../INSTALL.md) · [Component notices](../LICENSING.md)
+The verifier checks the OTA identity, device and kernel trees, extraction lists, and reconstructed vendor file paths, modes, and bytes. Save the result with the build. The release page names the hub commit at which the installer must be checked out. [Install guide](../INSTALL.md) · [Licences](../../README.md#licences)

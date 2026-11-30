@@ -8,44 +8,40 @@
     "sha256": "944c6e6bf1ef54d8a2c8090b9b154d2f5fa5fea8c4a289b78bdf06653172bd00"
   },
   "AGENTS.md": {
-    "bytes": 928,
-    "sha256": "36a0aca39b3e8946c9994c71641fe09b3bcc53d8e865ba3b2c0235b821ab0c46"
+    "bytes": 920,
+    "sha256": "2cf3f935772a8b164e4f003352b6fd43d5185783dbfad4c5ae42ee18d2bb6b69"
   },
   "LICENSE": {
-    "bytes": 577,
-    "sha256": "f756164271f13e6deeb1084eaa54e7cf142de10826c68750e893e1a1135e5162"
+    "bytes": 593,
+    "sha256": "cd0eeff7d97152283dc199f7be083fdd2e738bb47024da244b4c036f9b759cb5"
   },
   "README.md": {
-    "bytes": 3056,
-    "sha256": "7ccacc5a881f7ed065ecf402497214199b2be2e4fcaaa7d9dfab24786c526052"
+    "bytes": 3505,
+    "sha256": "7054e890c4502345348ee8f513afa82cb2e465e487d9af5c2a52e53d2a0792f8"
   },
   "docs/AGENT-INSTALL.md": {
     "bytes": 6119,
     "sha256": "2ec712ce6dbe5a7a9e0a50f76748254fd7fb566570c4bcc9f278f71efa6c535b"
   },
   "docs/INSTALL.md": {
-    "bytes": 27153,
-    "sha256": "2a9827f66ebf3d46b8a7c9537b995cfdc4b5ba14740e2442d3b3757bcd9410eb"
-  },
-  "docs/LICENSING.md": {
-    "bytes": 1064,
-    "sha256": "4afe13654d3ac3875cec9218818ef0608c6b3c10347c490355ebbcb203a0da3d"
+    "bytes": 47705,
+    "sha256": "0051f781e44a5a24f4235221926a21588ecd543b6b42040ebd639ee3ae079d50"
   },
   "docs/RELEASE-NOTES.md": {
-    "bytes": 13221,
-    "sha256": "96ba1fde27ce70753e5cda10ba5aec527f399797035160db3247f3b96aac5c0c"
+    "bytes": 16397,
+    "sha256": "8ee308d0bca29b04daa50c50688d320a237d8b6eaf76b383900b593594ef9737"
+  },
+  "docs/RETURN-TO-STOCK.md": {
+    "bytes": 9798,
+    "sha256": "0d8c1344c853864acb5e45379b42081cd0deb1439de09d41550987b9f3119009"
+  },
+  "docs/dev/BUILD.md": {
+    "bytes": 20438,
+    "sha256": "007e95d6b4a09e21ccd49515b53c5f617d07205f8251e985e0d26834c247a841"
   },
   "docs/dev/HARDWARE.md": {
-    "bytes": 8807,
-    "sha256": "8d4ea3fe32bcaa61a5d5735428e206387ac3ded6ab276c3cc4cbbfd7eb90a788"
-  },
-  "docs/dev/HUMAN-CHECKLIST.md": {
-    "bytes": 5568,
-    "sha256": "f1a1c68c16c1fda73b1d60ea1e27a28e1d0468ec4a20308cba020b422623c415"
-  },
-  "docs/dev/RUNBOOK.md": {
-    "bytes": 14596,
-    "sha256": "537f50face45513e02db032be6ca621375d8ca7544a2d17142ef0d19acb5c20a"
+    "bytes": 8600,
+    "sha256": "52356cf44448c3f636838e91f353dda8345cd329731d060a3bb075153ba8b8b6"
   },
   "licenses/Apache-2.0.txt": {
     "bytes": 11358,

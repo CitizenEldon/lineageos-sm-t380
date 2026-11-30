@@ -1,77 +1,397 @@
-# Install LineageOS 24.0 on the SM-T380
+# Install LineageOS 24.0 on the Samsung SM-T380
 
-**A first installation erases internal storage.** Build **1795815178** supports the 16 GB SM-T380 Wi-Fi, board revision 05, with Samsung CUD3 firmware. All ten installer steps passed from Samsung Android 9 on one previously unlocked US (XAR) tablet using a standard Windows 11 account. This release also reached the tablet by update. Stop if a screen differs from this guide. [Release test results](https://github.com/CitizenEldon/lineageos-sm-t380/releases/tag/24.0-20261127)
+This guide replaces Samsung Android 9 on a Galaxy Tab A 8.0 (2017) Wi-Fi with LineageOS 24.0 (Android 17). It covers release **24.0-20261127** and assumes no experience.
 
-If **OEM unlocking** is missing or Download Mode shows **KG STATE: Prenormal**, stay on Samsung software. Complete Samsung setup, join Wi-Fi with automatic date and time on, and check Developer options and Download Mode again. On the test tablet, Samsung’s KnoxGuard service changed from Prenormal to Checking ten seconds after Wi-Fi connected. **OEM unlocking** then showed “Bootloader already unlocked”, Download Mode no longer showed KG STATE, and the bootloader accepted LineageOS Recovery. That tablet had been unlocked before, had no SIM, and had never been on a carrier or payment plan. Other tablets may need the reported wait of up to seven days of uninterrupted uptime: leave Samsung Android powered on with Wi-Fi connected and avoid repeated resets. Turning the switch on for a first unlock remains untested.
+> **Warning.** Installing erases everything on the tablet and permanently marks it as modified. If an install stops halfway, the tablet may not start until you repeat the install or put Samsung software back. Do the parts in order. If a screen or a result differs from what this guide says, stop and go to [If a step fails](#if-a-step-fails).
 
-Read the backup, Knox and app compatibility notes before you start. [Release notes](RELEASE-NOTES.md#before-installing)
+## How the install works
 
-## What the screen lock protects
+You connect the tablet to a computer with a USB cable. An installer program on the computer downloads LineageOS, checks the files and the tablet, and writes the software to the tablet. An AI agent on the computer sets up the tools and starts the installer. You press the tablet’s buttons, read its screen and confirm each stage yourself.
 
-Set a lock-screen PIN or passphrase during setup. On a development build, the following locks worked on the same tablet. Samsung’s secure hardware held app encryption and signing keys and checked the PIN. After a restart, a wrong PIN left private files and a PIN-protected app key locked. The right PIN opened both. A pattern and a password also unlocked the tablet.
+Only this route has been tested on a tablet, and only on Windows 11. You can also [install by hand](#install-by-hand) without an agent; that route is untested.
 
-Some system data is available before unlock. Samsung’s key and PIN services can write to secure storage (RPMB). Even a backup cannot undo those writes.
+**Who can follow this guide.** You need no experience, but you will type commands into a terminal exactly as shown, and you need a working agent. If the install fails after the tablet is erased, getting it running again takes terminal work from the last sections of this guide. Your agent can do the computer side of that work with you, but nobody has tested that. If this is more risk than you want, do not start.
 
-The bootloader stays unlocked. Recovery verifies the ZIP during installation, but Android Verified Boot is off. The tablet does not authenticate the installed system at each boot. Someone with physical access could replace Android and capture your PIN at your next unlock.
+| Term | Meaning in this guide |
+| --- | --- |
+| Agent | An AI program that runs commands on your computer when you ask it to, such as OpenCode, Claude Code or Codex. |
+| PowerShell | The Windows program in which you type commands. Part 5 describes its two kinds of window, normal and administrator. In Part 7, **your terminal** is a normal window that only you type in. |
+| Driver | A piece of Windows software that lets Windows talk to one kind of device. |
+| Git | A program that downloads a project’s files and keeps track of their versions. |
+| Commit | One exact version of this project’s files, named by 40 letters and digits. |
+| Checkout | The folder on your computer that holds this project’s files. Here it is named `sm-t380`. |
+| Fingerprint | 64 letters and digits that identify the certificate this release was signed with. If they match the release page, the files come from this project. |
+| Bootloader | The first program the tablet runs when it powers on. It decides which software may start. |
+| OEM unlocking | A Samsung setting that tells the bootloader to accept software that Samsung did not sign. |
+| Download Mode | A bootloader screen in which the tablet accepts new software over USB. |
+| Recovery | A small separate system on the tablet that erases data and installs Android. This release brings its own, called LineageOS Recovery. |
+| Sideload | Sending the LineageOS file from the computer to Recovery over USB. |
+| adb | A program from Google’s Android Platform-Tools that talks to the tablet over USB. |
+| Heimdall | A program that writes to a Samsung tablet in Download Mode. Odin is Samsung’s own tool for the same job. |
+| Knox flag | A permanent marker inside the tablet that records that non-Samsung software was installed. |
+| Samsung firmware | The complete Samsung software for your tablet model and sales region, also called stock software. You need it to go back. |
 
-Apps that request proof of hardware key protection receive a software certificate. Some banking and work apps may refuse it. Tests did not cover tampering, PIN capture, hardware enforcement of PIN delays, irreversible secure-storage writes, or individual apps’ acceptance.
+## Part 1. Check that your tablet is supported
 
-## Windows agent setup
+Do these checks on the tablet while it still runs Samsung Android.
 
-Open PowerShell from Start in your regular Windows account. Windows can open an Administrator terminal without prompting. Check each installer terminal with this command. Continue only if it prints `False`.
+1. Open **Settings → About tablet**. The model number must be **SM-T380**. If it says SM-T385, stop: that is the LTE model, and this release is not for it.
+2. Open **Settings → About tablet → Software information**. **Android version** must be **9**. If it is lower, the tablet needs Samsung’s updates from **Settings → Software update** first. An update cannot be undone, and it may install a bootloader newer than this release supports (see below).
+3. The tablet must be the 16 GB model. If you are not sure, continue: the installer measures the storage at its second confirmation step (checkpoint 2 in Part 7) and stops if it does not fit.
 
-```powershell
-([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
+Two more requirements cannot be read from Settings: the board revision must be **05** and the bootloader version must be **T380DXS4CUD3**. The installer also reads these at checkpoint 2, before it changes anything, and stops if either differs. If Samsung’s current software for your sales region carries a newer bootloader version, there may be no supported way to install this release.
+
+All tests used one tablet sold in the United States (region code XAR). Other regions are unverified.
+
+## Part 2. Know what you give up
+
+- **Everything on the tablet is erased:** apps, photos, files, accounts and settings.
+- **The Knox flag is set for good.** Putting Samsung software back does not clear it. Samsung security services that depend on the flag can stop working.
+- **The tablet is easier to tamper with.** The bootloader stays unlocked, so the tablet no longer checks at each start that its software is genuine. Someone who has the tablet in their hands could replace Android and capture your PIN the next time you unlock it.
+- **Some apps may refuse to run.** Banking, work and streaming apps can require a certified device.
+- **Google apps are not included.** No Play Store comes with this release.
+- **The way back is only partly tested.** [Return to Samsung software](RETURN-TO-STOCK.md) worked once, from a Linux computer. It has not been tested from Windows or macOS. It does not bring back your data or clear the Knox flag.
+
+The [release notes](RELEASE-NOTES.md) list what works, what does not and what was never tested.
+
+## Part 3. Gather what you need
+
+- **A computer running Windows 11** on which you may install programs. Linux and macOS have an installer command too (Part 5).
+- **A USB data cable** with a USB-C plug for the tablet. A cable that only charges does not work. Plug it straight into the computer, not into a hub, and keep it in the same USB port from start to finish. The installer stops if the port changes.
+- **An internet connection.** The download is about 1.1 GB.
+- **An agent** that is installed, signed in and able to run commands. Part 5 says how to check this.
+- **A second device or drive** for your backup.
+- **The passwords** of the Google and Samsung accounts on the tablet.
+- **The Samsung firmware for your tablet**, downloaded before Part 7. You need your sales region to choose it; Part 4 shows where to find the region. The firmware is your only way back if the install fails after the erase. Step 1 of [Return to Samsung software](RETURN-TO-STOCK.md#1-get-the-firmware-and-tools) says how to get it, and you can ask your agent to help with that step. The installer’s consent text also asks for access to a Windows computer with Odin, Samsung’s own tool. The install itself does not use Odin, and you need do nothing about it now; the same guide covers it as one way back. If you start without the firmware, you accept that a failed install may leave you with a tablet you cannot use.
+- **Time.** In the test, the download took 40 seconds and the transfer to the tablet three minutes. The first start can take up to 15 minutes. Setting up the computer was not timed and may take longer than everything else together.
+
+## Part 4. Back up and prepare the tablet
+
+1. Copy your photos, downloads, documents, app backups and account recovery codes to the second device. Move apps that produce sign-in codes, such as authenticator apps, to another device first. Open a few of the copies there to check that they are readable.
+2. Check that you can sign in to your Google and Samsung accounts from another device. You remove both from the tablet during the install.
+3. Open **Settings → About tablet → Software information** and write down **Service provider software version**. It names your sales region, which you need to pick the right Samsung firmware. If the entry is missing, note that your region is unknown.
+4. If a microSD card is inserted, take it out as a precaution.
+5. Charge the battery to at least 50%. The installer stops below that.
+6. Connect the tablet to Wi-Fi and leave automatic date and time on.
+7. In **Settings → About tablet → Software information**, tap **Build number** seven times. **Developer options** now appears in Settings.
+8. Open **Settings → Developer options** and find **OEM unlocking**. Do not change it yet. What you see decides what happens next:
+
+   | You see | What to do |
+   | --- | --- |
+   | A switch, on or off | Continue. You turn it on at checkpoint 4. |
+   | The note “Bootloader already unlocked” | Continue. |
+   | No **OEM unlocking** entry, or a switch you cannot move | Stop here. Read the next paragraph. |
+
+**If OEM unlocking is missing or blocked,** Samsung has locked the tablet against other software for now. The same lock shows in Download Mode as **KG STATE: Prenormal**. Leave the tablet powered on in Samsung Android, connected to Wi-Fi with automatic date and time on, and look again. On the test tablet, Samsung’s lock cleared ten seconds after Wi-Fi connected, and the entry then appeared. That tablet had been unlocked before, had no SIM and had never been on a carrier or payment plan.
+
+Reports from other owners describe a wait of up to seven days with the tablet powered on without interruption; this project has not verified them and has no way to shorten the wait. Do not reset the tablet repeatedly. A tablet that has never been unlocked is untested.
+
+## Part 5. Set up the computer
+
+<a id="windows-agent-setup"></a>
+
+### Windows 11
+
+In this part you check PowerShell and your agent, install two drivers and download Zadig. The other tools come in Part 7. Setting up a computer that has none of these tools has not been tested from start to finish: the test computer already had them.
+
+**Two kinds of PowerShell window.** This guide uses a normal window for almost everything and an administrator window once, for the Google driver.
+
+- *Normal window:* click **Start**, type `PowerShell` and press Enter. It opens in your user folder, for example `C:\Users\Ana`.
+- *Administrator window:* click **Start**, type `PowerShell`, right-click **Windows PowerShell** and choose **Run as administrator**. Its title begins with **Administrator**.
+
+To paste into PowerShell, right-click in the window. A command runs when you press Enter.
+
+1. **Check the normal window.** Open one, paste this command and press Enter:
+
+   ```powershell
+   ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
+   ```
+
+   It must print `False`. The installer refuses to run with administrator rights. If it prints `True`, your computer opens every PowerShell window as administrator. Close the window, then open the app **Terminal** from Start, open **Settings** from the arrow next to its tabs, select the **Windows PowerShell** profile, turn off [**Run this profile as Administrator**](https://learn.microsoft.com/en-us/windows/terminal/customize-settings/profile-general#automatically-run-as-administrator) and save. Then repeat this step. You can turn the setting back on after the install.
+2. **Check the agent.**
+   1. Install your agent and sign in to it by following its own documentation. If you have none, [OpenCode](https://opencode.ai/docs/) is one option. You will need an account, and some agents charge for use; this guide does not cover costs. Three combinations of agent and AI model have passed the rehearsal of Part 6: Claude Code with Claude Haiku 5.5, Codex with GPT-6.2 Sol, and OpenCode with DeepSeek V4.1 Flash. The [release notes](RELEASE-NOTES.md#what-was-tested) give the details. No agent has yet guided a person through a whole install on a tablet.
+   2. In the normal window, start the agent the way its documentation says and ask it: `Run the command "git --version" and show me the output.`
+   3. The agent is ready when it runs a command and shows you what the command printed. If it says Git is missing, that is fine for now. Quit the agent.
+   4. If you cannot get an agent this far, stop here. Do not start Part 7 without one.
+3. **Install the Samsung driver.** Download the [Samsung Android USB driver](https://developer.samsung.com/android-usb-driver) and run its setup program. It lets Windows talk to the tablet while Samsung Android runs.
+4. **Install the Google driver.** It lets Windows talk to the tablet while Recovery runs.
+   1. Download the [Google USB Driver](https://developer.android.com/studio/run/win-usb) ZIP file. In File Explorer, right-click it and choose **Extract All**.
+   2. Open the extracted folder until you see the file `android_winusb.inf`. Click the address bar of File Explorer and copy the folder’s path.
+   3. Open an administrator window. Type `cd`, a space, paste the path inside double quotes, and press Enter. For example: `cd "C:\Users\Ana\Downloads\usb_driver_r13-windows\usb_driver"`.
+   4. Run `pnputil /add-driver android_winusb.inf /install`. When Windows asks about software from **Google LLC**, choose **Install**. pnputil then reports that the driver package was added.
+   5. Close the administrator window. You do not need it again.
+5. **Download Zadig.** Save [Zadig](https://zadig.akeo.ie/) and do not open it now. The installer tells you if you need it.
+
+The remaining tools are Git, Python, OpenSSL, curl, Android Platform-Tools (which contains adb) and Heimdall. Apart from Git, adb and Heimdall, which the table at the top explains, they are helper programs that the installer uses to download and check files. Your agent looks for all of them in Part 7, lists the ones that are missing and asks you before it installs each one.
+
+Only PowerShell windows opened after an install can find the new tool. Close every PowerShell window, including the agent’s, open a new one and start the agent again. A restarted agent remembers nothing. If the `sm-t380` folder does not exist yet, give the agent the instruction from Part 7 again. If it exists, tell the agent this instead, with `COMMIT` replaced as in Part 7: `Continue the first install in the existing sm-t380 folder. The approved commit is COMMIT. Read docs/AGENT-INSTALL.md there and carry on from the tool checks.` If Windows still cannot find the tool, sign out of Windows and sign in again.
+
+**What the agent will ask you to approve.** An agent asks before it runs a command. These requests are normal during this install:
+
+- checking a tool’s version, for example `git --version` or `heimdall version`
+- installing a missing tool with `winget`, or with `pacman` inside MSYS2
+- adding a tool’s folder to your user Path, the list of folders in which Windows looks for programs
+- downloading this project with `git clone` and selecting the commit
+- running `tools/install.ps1` with `--real` or `--status`
+
+Windows may show its own permission prompt when a tool’s setup program starts. That is expected for the tools named above; accept it.
+
+Refuse, and ask the agent why, if it wants to run `tools/install.ps1` with `--human` or `--reset`, to open a PowerShell window as administrator, or to change or delete files outside the `sm-t380` folder.
+
+**Reference for the agent: tools on Windows 11 x64.** The agent’s own instructions send it here for the package names.
+
+| Tool | Where it comes from | Check |
+| --- | --- | --- |
+| Git | `winget install --exact --id Git.Git` or [git-scm.com](https://git-scm.com/downloads/win) | `git --version` |
+| Python 3.8 or later, with the `py` launcher | `winget install --exact --id Python.Python.3.13` or [python.org](https://www.python.org/downloads/windows/) | `py -3 --version` |
+| adb | `winget install --exact --id Google.PlatformTools`, or extract [Platform-Tools](https://developer.android.com/tools/releases/platform-tools) and add its `platform-tools` folder to the user Path | `Get-Command adb.exe` |
+| MSYS2 | `winget install --exact --id MSYS2.MSYS2` or [msys2.org](https://www.msys2.org/) | — |
+| Heimdall and OpenSSL | In the MSYS2 UCRT64 terminal, run `pacman -Syu`. If it asks you to close the terminal, reopen UCRT64 and run it again. Then run `pacman -S mingw-w64-ucrt-x86_64-heimdall mingw-w64-ucrt-x86_64-libusb mingw-w64-ucrt-x86_64-openssl`. Add `ucrt64\bin` of the MSYS2 installation (normally `C:\msys64\ucrt64\bin`) to the user Path. | `heimdall version`, `openssl version` |
+| curl | Part of Windows | `curl.exe --version` |
+
+If adb does not list the tablet, see [Check adb on Windows](#check-adb-on-windows). The driver change for Download Mode is under [Change the driver with Zadig](#change-the-driver-with-zadig). Giving the tablet back its Samsung driver for Odin is in [Return to Samsung software](RETURN-TO-STOCK.md#odin-windows-untested).
+
+### Linux or macOS
+
+Your agent installs the same tools with your approval, from your distribution’s packages on Linux or with Homebrew on macOS. [Its instructions](AGENT-INSTALL.md#missing-tools) name the packages. You need no drivers. Run the installer as your normal user, without `sudo`. No install from Linux or macOS has been tested on a tablet.
+
+## Part 6. Optional: rehearse without the tablet
+
+A rehearsal runs the same installer with made-up files and no tablet. It shows every question in advance and cannot affect the tablet.
+
+1. Unplug the tablet from the computer, open a normal PowerShell window and run `git clone https://github.com/CitizenEldon/lineageos-sm-t380.git sm-t380-rehearsal`. This downloads the project into a new folder. If PowerShell does not know `git`, run `winget install --exact --id Git.Git`, close PowerShell, open it again and repeat.
+2. Run `cd sm-t380-rehearsal`, start your agent and tell it: `Read docs/AGENT-INSTALL.md and rehearse the good scenario.` The “good scenario” is a rehearsal in which every check passes.
+3. Answer the checkpoints as described in Part 7, in a second normal window, after running `cd sm-t380-rehearsal` there too. Every message of a rehearsal contains the word **Simulation**. A rehearsal starts at checkpoint 2, because it has no real files to verify. Do not touch the tablet or Zadig; only type the confirmation word and the code.
+4. The rehearsal has passed when the agent reports a line that starts with `STEP 10 OK` and ends with `Rehearsal complete. No tablet was used.`
+
+The real install in Part 7 creates its own folder, `sm-t380`. The installer refuses to mix a rehearsal and a real install in one folder.
+
+## Part 7. Install
+
+Start with the tablet switched on and unlocked, next to the computer. Once you connect the cable at checkpoint 2, leave it connected until checkpoint 10 (`STATUS-0`) is done.
+
+**What changes when.** Until you confirm checkpoint 5 (`DOWNLOAD`), the installer writes nothing to the tablet. You change two settings (USB debugging and OEM unlocking) and remove your accounts from it. **Confirming checkpoint 5 is the go-ahead to write Recovery.** The installer writes it straight away, without asking again; on Windows it may ask checkpoint 6 first. Writing Recovery sets the Knox flag, but Samsung Android and your data are still there.
+
+Checkpoint 8 erases your data. From then until checkpoint 10 (`STATUS-0`) succeeds, the tablet has no working Android. Plan to do checkpoints 8 to 11 in one sitting: the erase, the three-minute transfer, and a first start of up to 15 minutes.
+
+### Start the installer
+
+1. Open the [release page](https://github.com/CitizenEldon/lineageos-sm-t380/releases/tag/24.0-20261127) in a browser and leave it open. Under **Verify before installing** it shows the **installer commit** (40 characters) and the **signing certificate fingerprint** (64 characters). If the page is missing, stop.
+2. Open a normal PowerShell window and start your agent in it.
+3. Copy the instruction below, replace both occurrences of `COMMIT` with the installer commit from the release page, and give it to the agent.
+
+   ```text
+   For an experimental first install, check git --version first. If Git is missing, ask before installing Git for this system, then verify it in a fresh terminal. Clone https://github.com/CitizenEldon/lineageos-sm-t380.git into a new, empty sm-t380 directory. Check out COMMIT detached and verify git rev-parse HEAD equals COMMIT. Stop if the approved commit is missing or differs. Read docs/AGENT-INSTALL.md at that commit and use its installer for this computer.
+   ```
+
+4. The agent downloads this project into a new folder named `sm-t380` inside your user folder, checks the tools and asks before it installs any that are missing. Approve each tool you accept; the install cannot continue if you decline one.
+5. When the agent says that it has downloaded the project, open a second normal PowerShell window and run `cd sm-t380`. This window is **your terminal**. Only you type in it.
+
+### Answer the checkpoints
+
+At each checkpoint the agent shows a line like this and waits:
+
+```text
+NEED HUMAN: REAL INSTALL: this changes your tablet. Checkpoint stock. In your own terminal in this checkout, run `powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File tools/install.ps1 --human` and tell me when it finishes.
 ```
 
-If it prints `True` or the title says **Administrator**, close the terminal. In Windows Terminal settings, open the PowerShell profile and turn off **Run this profile as Administrator**. Close the elevated window, launch PowerShell from Start, and repeat the check. [Windows Terminal profile settings](https://learn.microsoft.com/en-us/windows/terminal/customize-settings/profile-general#automatically-run-as-administrator)
+Each time, do this:
 
-Keep two terminals open in the checkout, one for the agent and one for you. The Windows agent uses Heimdall to write Recovery. The manual Recovery install below also supports Odin.
+1. Copy the command between the two ` marks into **your terminal** and press Enter. On Linux or macOS the command is `bash tools/install.sh --human`.
+2. Read the instruction it prints, and do what it says on the tablet.
+3. When the tablet shows what the instruction describes, and not before, type the confirmation word and the six-character code from the last line (for example `STOCK eb833e`), then press Enter. The code changes every time.
+4. Wait until the command ends. Some checkpoints download or copy software and take minutes. Then tell the agent: `It finished.`
 
-1. Have the agent list missing packages, ask before installing each one, and repeat the checks in step 4. Install Git for Windows and native Python 3.8 or newer with the Windows `py` launcher. Install OpenCode for Windows if that is your agent. [Agent setup](AGENT-INSTALL.md#missing-tools) · [Git](https://git-scm.com/downloads/win) · [Python](https://www.python.org/downloads/windows/) · [OpenCode](https://opencode.ai/docs/)
-2. On an x64 PC, install MSYS2. In the UCRT64 terminal, run `pacman -Syu`. If the update asks you to close the terminal, reopen UCRT64 and run the update again. Install the native tools with `pacman -S mingw-w64-ucrt-x86_64-heimdall mingw-w64-ucrt-x86_64-libusb mingw-w64-ucrt-x86_64-openssl`. Add the installation’s `ucrt64\bin` directory (normally `C:\msys64\ucrt64\bin`) to your Windows **user Path**. [MSYS2](https://www.msys2.org/) · [Heimdall package](https://packages.msys2.org/package/mingw-w64-ucrt-x86_64-heimdall) · [OpenSSL package](https://packages.msys2.org/package/mingw-w64-ucrt-x86_64-openssl)
-3. For a real install, extract Google’s Windows Platform-Tools and add its `platform-tools` directory to your user Path. Install Samsung’s Android USB driver for stock Android. Download Zadig from its publisher for Heimdall’s Download Mode driver. [Platform-Tools](https://developer.android.com/tools/releases/platform-tools) · [Samsung driver](https://developer.samsung.com/android-usb-driver) · [Zadig](https://zadig.akeo.ie/)
-4. After installing a tool or changing your Path, close and reopen PowerShell. If Windows still cannot find the tool, sign out of Windows, sign back in and open PowerShell again. Check `py -3 --version`, `git --version` and `openssl version`. For a real install also check `curl.exe --version`, `heimdall version` and `Get-Command adb.exe`. For a rehearsal, disconnect the tablet and start OpenCode in the fresh checkout. For a real install, start OpenCode in the parent directory of the new checkout.
-5. If Download Mode uses Samsung’s driver, the installer asks you to open Zadig and replace that driver with WinUSB for Heimdall. If Download Mode uses WinUSB, the installer skips this step. Follow the instructions in your own terminal. Change only the physical device with USB ID `04E8:685D` and no interface number. To see it in Zadig, enable **Options → List All Devices** and clear **Ignore Hubs or Composite Parents**. Keep Android’s adb driver.
+Type `STOP` instead of the confirmation word if you want to end the install or if the tablet shows something this guide does not describe. `STOP` ends this attempt for good; [If the installer stops](#if-the-installer-stops) says how to begin a new one. If you only need more time, leave the prompt waiting: it does not expire.
 
-   Before an **Odin** restore, return to Download Mode, open Device Manager and check the same hardware ID. Use **Driver → Roll Back Driver**, or **Update driver → Browse my computer → Let me pick** and select the installed Samsung USB composite driver. For a manual Recovery transfer, require a coloured ID:COM box in Odin. [Heimdall Windows driver procedure](https://github.com/Benjamin-Dobell/Heimdall/blob/master/Win32/README.txt)
+Never let the agent run the `--human` command or type an answer for you: the checkpoints exist so that a person looks at the tablet.
+
+The installer counts ten steps and reports each as `STEP n OK`. You answer up to eleven checkpoints, in this order.
+
+| # | Word to type | What you do first | What you should see afterwards |
+| --- | --- | --- | --- |
+| 1 | `VERIFY` | Your terminal shows a line that ends with a 64-character fingerprint. Compare all 64 characters with the fingerprint on the release page. Type `STOP` if one character differs. | Four files download. (The fifth file on the release page, `SHA256SUMS`, is not needed: the installer already contains the expected values.) Then `STEP 1 OK`. |
+| 2 | `STOCK` | In **Settings → Developer options**, turn on **USB debugging**. Unplug every other phone and tablet from the computer. Connect this tablet. The tablet asks whether to allow USB debugging from this computer: approve it. | `STEP 2 OK: Identified one supported stock tablet.` The installer has read the model, board revision, bootloader, Android version, battery level and storage size. |
+| 3 | `ERASE-SM-T380-TRIP-KNOX` | Nothing on the tablet. This is your consent to the erase and the Knox flag. | `STEP 3 OK` |
+| 4 | `READY` | In **Settings → Accounts and backup → Accounts**, select each Google and Samsung account and choose **Remove account**. This takes the account off the tablet; the account itself and what is stored in it online remain. Samsung asks for the account’s password. Then, in **Settings → Developer options**, turn **OEM unlocking** on unless it says “Bootloader already unlocked”. If the switch has gone missing, type `STOP` and see Part 4. | The next checkpoint. No `STEP` line appears here. |
+| 5 | `DOWNLOAD` | [Enter Download Mode](#enter-download-mode) and read its screen. **Your confirmation lets the installer write Recovery, which sets the Knox flag.** | `STEP 4 OK` |
+| 6 | `DRIVER` | Windows only, and only if the installer asks for it. [Change the driver with Zadig](#change-the-driver-with-zadig). | The installer goes on to the next row. |
+| — | *(nothing to type)* | The installer now compares the tablet’s storage layout with the expected layout and stops if they differ. Then it writes Recovery. | `STEP 5 OK: Recovery transfer finished with automatic reboot off.` The tablet stays on the Download Mode screen. |
+| 7 | `RECOVERY` | [Start LineageOS Recovery](#start-lineageos-recovery) with the buttons and compare its title. | `STEP 6 OK` |
+| 8 | `FORMATTED` | **This erases the tablet.** In Recovery, press **Volume Up** or **Volume Down** to move and **Power** to select. Select **Factory reset → Format data/factory reset → Format data**. Wait for the message that the format succeeded, then go back to the main menu. If Recovery shows a mount or format error, type `STOP`. | `STEP 7 OK` |
+| 9 | `SIDELOAD` | On the tablet, select **Apply update → Apply from ADB**. The tablet’s screen then asks for a package from the computer. Now type the confirmation word in your terminal. | The computer starts the transfer by itself and sends LineageOS to the tablet (three minutes in the test). The progress shown on the computer can stop near 47%; that is normal. Then `STEP 8 OK`. |
+| 10 | `STATUS-0` | Read the tablet. It must show `Install from ADB complete` with status `0`. If Recovery asks **Install anyway?**, choose **No** and type `STOP`. If the computer lost the connection and Recovery shows no result, select **Apply from ADB** again and type `RETRY` and the code; the installer allows this once. | `STEP 9 OK` |
+| 11 | `ABOUT-24` | In Recovery select **Reboot system now**. The tablet shows the LineageOS animation; the first start can take up to 15 minutes. Complete the setup screens, set a PIN, and open **Settings → About tablet**. Type the confirmation word when it shows LineageOS 24.0. If no setup screen has appeared after 15 minutes, see [If a step fails](#if-a-step-fails). | `STEP 10 OK … Installation complete.` |
+
+The menu paths for the sales region and for removing accounts were not checked on the test tablet. If yours differ, use the search field in Settings.
+
+Turning **OEM unlocking** on for the first time is also untested, because the test tablet was already unlocked. This guide has no other unlocking step. If the tablet shows a prompt that this guide does not describe, read it carefully before you agree. If you do not understand it, cancel it and type `STOP`: nothing has been written to the tablet at that point.
+
+### If the installer stops
+
+A line that starts with `STOP` gives the reason. There are two kinds of stop.
+
+- **The checkpoint is still open.** The installer could not go on yet: it did not find the tablet, the battery is below 50%, a tool is missing, or you mistyped the code. Fix the cause and continue as described in [If a step fails](#if-a-step-fails).
+- **The attempt has ended.** You typed `STOP`, or the installer found something that must not be ignored: a different tablet, a file that fails its check, or a storage layout that differs. Every later run repeats the same `STOP` line.
+
+What you can do next depends on how far the ended attempt got:
+
+| The attempt ended | State of the tablet | What you can do |
+| --- | --- | --- |
+| Before the installer began to write Recovery: any stop up to checkpoint 5, a stop at checkpoint 6 (`DRIVER`), or a stop after checkpoint 5 whose line says that no write was requested or that a file failed its check. This row does not apply if the installer has reported an uncertain Recovery write earlier in the attempt. | Unchanged, except that your accounts are removed after checkpoint 4. If it is in Download Mode, hold **Power + Volume Down** until the screen goes black; Samsung Android starts. | Begin a new attempt, or sign in again and keep using the tablet. |
+| After the installer reported that the Recovery write is uncertain, and you typed `STOP` | Uncertain. Recovery may be partly written and the Knox flag may be set. | Do not start Samsung Android. Keep the tablet on the Download Mode screen. This guide has no tested next step. The procedure this project has for this state is [Return to Samsung software](RETURN-TO-STOCK.md). It erases the tablet, compares the storage layout and writes all six parts of Samsung’s software again, and it assumes that you are in Download Mode already. |
+| After `STEP 5 OK`, before you selected **Format data** | Samsung Android and your data are intact. The Knox flag is set. Samsung Android is expected to replace LineageOS Recovery with its own when it next starts; the tests did not confirm this. | Start Samsung Android, then begin a new attempt or keep using the tablet. |
+| After you selected **Format data** | Your data is erased, and Samsung Android may not start. The tablet can still show Recovery and Download Mode. | A new attempt is not possible, because it needs Samsung Android. Do not run `--reset`. If Recovery shows a failed install, stay in Recovery. See the steps below this table. |
+
+If the installer reports that the Recovery write is uncertain and you have **not** typed `STOP`, the checkpoint is still open: see [Extra checkpoints after an interruption](#extra-checkpoints-after-an-interruption).
+
+If you cannot tell which row applies, for example because the command was cut off while it was writing (a closed window, Ctrl+C, a lost cable), treat the Recovery write as uncertain. Do not start Samsung Android. Ask the agent for `--status` first, as described in [If a step fails](#if-a-step-fails), and follow what the installer says.
+
+**To begin a new attempt** (the first and the third row of the table):
+
+1. In your terminal, run the checkpoint command with `--reset` in place of `--human`. On Windows that is `powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File tools/install.ps1 --reset`. Confirm with `RESET` and the code. This files the ended attempt away, including the downloaded files.
+2. Tell the agent: `In the sm-t380 folder, start the real install again with the same commit.`
+
+A new attempt starts at checkpoint 1, and checkpoint 2 needs the tablet to be running Samsung Android 9. This procedure follows from how the installer works; it has not been tried on a tablet.
+
+**If the attempt ended after the erase** (last row):
+
+1. Try first to finish by hand. LineageOS Recovery is already on the tablet. If the tablet is not showing it, hold **Power + Home + Volume Up** until Recovery appears, then let go. Then follow [Install the system](#install-the-system). The installer keeps its checked copy of the system file, `rom.zip`, in a folder of its own, separate from `sm-t380`, so you need not download it again. To run the commands of that section there, open a normal PowerShell window and run `cd "$HOME\.local\state\gta2swifi-install"` first. On Linux or macOS the folder is `~/.local/state/gta2swifi-install`.
+2. If that does not work, [return to Samsung software](RETURN-TO-STOCK.md).
+
+Your agent can run the computer side of both with you. Tell it, for example: `Read the section "Install the system" in docs/INSTALL.md and guide me through it one step at a time. Ask before each command.` This use of the agent is untested.
+
+### Extra checkpoints after an interruption
+
+If a transfer or a checkpoint was cut short, the installer asks a different question when it continues. It prints the full instruction each time; these are the answers it accepts.
+
+| The installer says | Answer | When |
+| --- | --- | --- |
+| The Recovery transfer is uncertain | `RECOVERY` | LineageOS Recovery opens and its title lines match. Do not start Samsung Android to find out. |
+| | `RETRY` | It does not. Enter Download Mode afresh, check the product name and the lock lines again, then answer. The installer returns to checkpoint 5, and to checkpoint 6 if it needs it, and then writes Recovery again. This uses the one Recovery retry of the attempt, the same one as the `SAMSUNG` answer. |
+| A format instruction was already shown | `FORMATTED` | Only if Recovery showed that the format succeeded. If you do not know, type `STOP` and finish from [Install the system](#install-the-system). |
+| The transfer was interrupted | `STATUS-0` | The tablet shows `Install from ADB complete` with status `0`. |
+| | `RETRY` | The computer or the cable failed and Recovery shows no result. Select **Apply from ADB** again first. The installer returns to checkpoint 9. It allows this once. If Recovery asks **Install anyway?**, choose **No** and type `STOP` instead. |
+
+Interrupted transfers and sideload retries were not tried on a tablet.
+
+### Enter Download Mode
+
+1. Leave only this tablet connected, in the same USB port.
+2. Power the tablet off: hold **Power**, then choose **Power off**.
+3. Hold **Volume Down + Home + Power** together until a warning screen appears, then let go. **Home** is the button below the screen.
+4. Press **Volume Up** once. The Download Mode screen appears.
+5. Read the small text at the top. Confirm only if **Product Name** is **SM-T380** and none of the lock lines below shows a bad value.
+
+| Line on the screen | Bad value | What it means | What to do |
+| --- | --- | --- | --- |
+| **FRP LOCK** | ON | A Google account is still on the tablet. | Remove every account (checkpoint 4). |
+| **OEM LOCK** | ON | **OEM unlocking** is off. | Turn it on in Developer options. |
+| **KG STATE** or **RMM STATE** | Prenormal | Samsung’s temporary lock against other software. | Follow the Wi-Fi advice in Part 4. |
+| **KG STATE** or **RMM STATE** | Locked | A Samsung lock for which this guide has no remedy. | Do not continue. |
+
+A missing **KG STATE** line is fine: after the Wi-Fi wait in Part 4, the test tablet showed none.
+
+If a bad value shows, or you cannot read the text, do not confirm. Type `STOP`; nothing has been written to the tablet. Then follow [If the installer stops](#if-the-installer-stops), apply the remedy and begin a new attempt.
+
+### Change the driver with Zadig
+
+Heimdall can write to the tablet only if Windows uses its WinUSB driver for the tablet in Download Mode. The installer asks for this checkpoint only when Windows uses a different driver. This checkpoint has not been tested on a tablet: on the test computer the driver was already WinUSB.
+
+**Change only the device named in step 3.** A wrong choice in Zadig can disable a keyboard, mouse or other USB device until you restore its driver in Device Manager.
+
+1. Open Zadig.
+2. Choose **Options → List All Devices**.
+3. In the device list, pick the device whose USB ID is **04E8 685D**. If you cannot find it, clear **Options → Ignore Hubs or Composite Parents** and look again. Take the entry that has no interface number (no “MI”). If no entry or more than one entry matches, type `STOP`.
+4. Select **WinUSB** as the driver and click **Install Driver** or **Replace Driver**. Approve the Windows prompt and wait for the success message.
+5. Close Zadig. Leave the tablet in Download Mode on the same port.
+
+### Start LineageOS Recovery
+
+The tablet is on the Download Mode screen and Recovery has been written. Keep the cable connected. Read all five steps before you press anything, because the timing matters. A failed first attempt is not a problem: it happened in the test, and the installer has a retry for it.
+
+1. Hold **Power + Home + Volume Down** for about seven seconds, until the screen goes black.
+2. The moment it goes black, keep **Power** and **Home** held and move your finger from **Volume Down** to **Volume Up**.
+3. Let go of all three buttons the moment **LineageOS Recovery** appears (about ten seconds). Watch the screen, not the clock.
+4. Read the two title lines. They must say exactly:
+
+   ```text
+   Version 24.0 (20261127)
+   Product name - gta2swifi
+   ```
+
+5. Type `RECOVERY` and the code only if both lines match.
+
+Other outcomes:
+
+| What appears | What to do |
+| --- | --- |
+| Samsung Android starts, or Samsung’s own Recovery opens | You held the buttons too long, so Samsung software started instead. Type `SAMSUNG` and the code instead of `RECOVERY`. The installer returns to checkpoint 5 and writes Recovery again. For checkpoint 5 you power the tablet off first: from Samsung Android in the usual way, or from Samsung’s Recovery with the power-off entry in its menu. The installer allows this retry once per attempt. This happened in the Windows test, and the second attempt worked. If it happens a second time, type `STOP` and begin a new attempt. |
+| The Download Mode warning screen | Press **Volume Up** once to enter Download Mode, then repeat the button sequence from step 1. Do not press Volume Down at the warning: that starts Samsung Android. Nothing is written during this step. |
+| A LineageOS Recovery with other title lines | Type `STOP`. It is not the Recovery of this release. Select **Reboot system now** to start Samsung Android. |
+
+## Part 8. After the install
+
+- **Set a PIN, pattern or password** if you skipped it during setup. It protects your files after a restart.
+- **USB debugging** is off after a new install. Leave it off unless you need it.
+- **Google apps** are not included. Installing them is not covered by this guide; see the [release notes](RELEASE-NOTES.md#what-works).
+- **Charging limit.** To stop charging at a level you choose, see [Charging control](RELEASE-NOTES.md#charging-control).
+- **Known problems** with this release are listed in the [release notes](RELEASE-NOTES.md#known-issues).
+
+## If a step fails
+
+Do not unplug the tablet during a transfer. Recovery, Download Mode and the installer all wait for you, so there is no need to hurry.
+
+The installer saves its progress on the computer, not in the agent. After you fix the cause, start the agent in a normal PowerShell window as before and tell it: `Go into the sm-t380 folder, run the installer with --status and show me its last line.` If the line starts with `NEED HUMAN`, it names the open checkpoint: continue from there. If it starts with `STOP`, the attempt has ended; see [If the installer stops](#if-the-installer-stops).
+
+Interrupted transfers, a lost cable, a failed format and a rejected file have not been tried on a tablet.
+
+| What you see | What to do |
+| --- | --- |
+| The installer stops with a value it did not expect, such as a different model, revision or bootloader | Your tablet is not supported by this release. Nothing was changed. Do not continue. |
+| The installer cannot find the tablet, or adb shows it as `unauthorized` | Unlock the tablet and approve USB debugging. Try another data cable in the same port. On Windows, check that the Samsung USB driver is installed. |
+| **Custom binary blocked by FRP lock** or **Only official released binaries are allowed** on the tablet | Stop. Restart Samsung Android, check that **OEM unlocking** is on and that every Google and Samsung account is removed, then read the Download Mode screen again. |
+| Heimdall reports a handshake error, or (by hand) Odin shows no **ID:COM** box | Check that the tablet shows Download Mode. Leave it with **Power + Volume Down**, enter it again and retry with a data cable. |
+| Samsung Android starts after Recovery was written, or Samsung’s own Recovery opens | See the table under [Start LineageOS Recovery](#start-lineageos-recovery). By hand, write Recovery again and repeat the button sequence. |
+| **Power + Volume Down** restarts into Recovery again | This happens only when Android itself started Recovery, for example through **Restart → Recovery**. Select **Reboot system now** in Recovery. |
+| The tablet is in Recovery but the computer does not list it as `sideload` | Stay in Recovery and select **Apply update → Apply from ADB** again. Keep only this tablet connected, in the same USB port. On Windows, follow [Check adb on Windows](#check-adb-on-windows). Do not continue until the tablet is listed once as `sideload`. |
+| Recovery reports a signature failure, a wrong model or a failed erase | Write down the exact message. Do not choose **Install anyway**. Check the model and download the files again. Stop if the file fails its check a second time. |
+| Repeated restarts or no setup screen | Hold **Power + Home + Volume Up** until Recovery appears, then let go. Write down the error, the bootloader version and the build. After a first install, for which you have a backup, repeat **Format data** and the sideload once. After an update that was meant to keep your data, do not format. If the tablet still does not reach setup, [return to Samsung software](RETURN-TO-STOCK.md). |
+
+<a id="check-adb-on-windows"></a>
 
 ### Check adb on Windows
 
-Samsung’s driver covers stock Android. On the tested development build, the adb-only Android interface (`18D1:4EE7`) and LineageOS Recovery (`18D1:D001`) use Google’s USB vendor ID. That Android interface advertises Microsoft OS descriptors, so Windows 11 should select its built-in WinUSB driver. In Android, turn on Developer options and **USB debugging**. Leave **Rooted debugging** off if present. Unlock the screen and approve this PC. Run `adb devices` and require one tablet marked `device`.
+The tablet appears to Windows as a different USB device in each mode, and each needs its own driver.
 
-To prepare Recovery, extract the Google USB Driver download. Open a separate PowerShell terminal **as Administrator** in the folder containing `android_winusb.inf`. Run `pnputil /add-driver android_winusb.inf /install`. Choose **Install** when Windows asks about **Google LLC**. Close the Administrator terminal. With this driver installed, one Windows 11 PC recognised Recovery on connection. [Google USB Driver](https://developer.android.com/studio/run/win-usb)
+| Tablet mode | USB ID | Driver |
+| --- | --- | --- |
+| Samsung Android | — | Samsung Android USB driver |
+| Download Mode | `04E8:685D` | WinUSB for Heimdall, Samsung’s driver for Odin |
+| LineageOS Recovery | `18D1:D001` | Google USB Driver |
+| LineageOS with USB debugging | `18D1:4EE7` | The driver built into Windows 11 (expected, not confirmed) |
 
-Recovery does not request automatic WinUSB binding. A fresh Windows installation may need the Google USB Driver. In **Apply update → Apply from ADB**, run `adb devices`. Require one tablet marked `sideload` before sending the ZIP.
+To see what adb sees, run `adb devices` in PowerShell. One line must show the tablet, marked `device` in Android or `sideload` in Recovery after you select **Apply from ADB**.
 
-If either Google interface is missing, extract Google’s USB Driver. In **Device Manager → Properties → Details → Hardware Ids**, find the USB ID for the current mode. Select that device, then **Update driver → Browse my computer for drivers**. Select the extracted Google USB Driver folder containing `android_winusb.inf`, check **Include subfolders** and click **Next**. Look for Google’s signed **Android Composite ADB Interface** for either hardware ID. Leave the composite parent and unrelated devices alone. Reconnect and run `adb devices` again. Stop unless the expected state appears.
+If the tablet is missing in Recovery:
 
-First-time Windows setup, the Zadig window, this fallback, Samsung driver rollback, and manual Odin Recovery transfer lack a hardware test. [Google USB Driver](https://developer.android.com/studio/run/win-usb) · [Windows driver installation](https://developer.android.com/studio/run/oem-usb)
+1. Open **Device Manager** from Start, right-click the unknown device and open **Properties → Details → Hardware Ids**. Confirm that the ID contains `18D1` and `D001`.
+2. Choose **Update driver → Browse my computer for drivers**, select the extracted Google USB Driver folder, tick **Include subfolders** and click **Next**.
+3. Windows should install **Android Composite ADB Interface**. Leave other devices alone.
+4. Unplug the tablet, plug it into the same USB port again and run `adb devices`. Do not continue unless the tablet is listed in the expected state.
 
-## Release files for 24.0-20261127
+This Device Manager procedure has not been tested on a tablet.
 
-Build **1795815178** uses kernel source commit `267b841d277ae5d4869cc198aefec2abc630592c`. Check each download’s byte count and SHA-256 against this table.
+## Install by hand
 
-| Release file | Bytes | SHA-256 |
-| --- | ---: | --- |
-| `lineage-24.0-20261127-UNOFFICIAL-gta2swifi.zip` | 1,047,707,932 | `c548d85b95cb8e347512f70856f78f8f478d4b19077f38a5df4190975c3d6549` |
-| `recovery.img` | 31,029,264 | `d550ba8e6e948ec7968c8db67aede30d39af14d7b00994124551ceb3787aa153` |
-| `recovery.img.sig` | 256 | `3c0cf3b83603d0b296b820b67471072acb33871a895aa05479b223793f254133` |
-| `releasekey.x509.pem` | 1,265 | `cc3f579199ec05a9937656832c4a975c5dfbfb55012b606232ec9a188e1d44d9` |
-| `SHA256SUMS` | 361 | `e7a636c2e271cbb5f7afd01feb1aa81290486b2e1d3e67ea986b734e5ca21e00` |
+Use this route only if you cannot use the installer. It writes the same files with the same tablet steps, but nothing checks your tablet or its storage layout for you, and no complete install by hand has been tested. It assumes you can work in a terminal.
 
-## Prepare
+Do Parts 1 to 4 first. You need [Android Platform-Tools](https://developer.android.com/tools/releases/platform-tools), OpenSSL and either Odin (Windows) or [Heimdall](https://git.sr.ht/~grimler/Heimdall) (Linux or macOS). On Windows, also install the two USB drivers from Part 5. Get Odin from a Samsung service source you trust, and avoid repackaged copies.
 
-1. In **Settings → About tablet**, check for **SM-T380** and 16 GB storage. Proceed only with the 2017 Wi-Fi model, board revision 05, on Samsung Android 9. Record your original Samsung sales region (CSC) from **Software information → Service provider software version** if shown. Keep the complete matching Samsung firmware and access to a Windows PC with Odin, the Samsung flashing tool, for recovery. The only restore with a hardware result used Heimdall 2.1.0 on Debian 13 (see **Return to Samsung stock**). Use Samsung Software Update or obtain the matching regional package from Samsung’s firmware service with Bifrost. Verify the exact model, region and bootloader version. Obtain Odin through a trusted Samsung service channel, or use the linked Heimdall release for the Recovery step. Avoid repackaged flashing tools. [Samsung version record](https://doc.samsungmobile.com/SM-T380/000175171229/eng.html) · [Bifrost](https://github.com/zacharee/Bifrost/releases)
-2. Copy photos, downloads, documents, app backups and account recovery codes to another device. Open the copies there. Check that you can sign in to the tablet’s Google and Samsung accounts. In Samsung Settings, open **Accounts and backup → Accounts**, select each account and choose **Remove account**. Charge the battery.
-3. From the GitHub release page, download the system ZIP, `recovery.img`, `recovery.img.sig`, `releasekey.x509.pem` and `SHA256SUMS` for **24.0-20261127**. Stop if the page or any file is unavailable. In the installer checkout, compare `git rev-parse HEAD` with the full commit on the release page. Run `openssl x509 -in releasekey.x509.pem -noout -fingerprint -sha256` and compare all 64 hexadecimal digits with its certificate fingerprint (ignore colons and letter case). Stop on a mismatch.
+### Check the tablet
 
-   Run `sha256sum -c SHA256SUMS` on Linux, `shasum -a 256 -c SHA256SUMS` on macOS, or compare each file’s PowerShell `Get-FileHash -Algorithm SHA256` result with the page.
-
-   Run `openssl x509 -in releasekey.x509.pem -pubkey -noout -out recovery.pub`, then `openssl dgst -sha256 -verify recovery.pub -signature recovery.img.sig recovery.img`. Continue only after **Verified OK**. Recovery verifies the ZIP during installation. Rename the verified ZIP to `rom.zip`. Keep it zipped. [GitHub release and verification values](https://github.com/CitizenEldon/lineageos-sm-t380/releases/tag/24.0-20261127)
-4. On the computer, extract [Android Platform-Tools](https://developer.android.com/tools/releases/platform-tools). Put the verified `rom.zip` and `recovery.img` in that folder. Open a terminal there. On Windows, use Command Prompt there. On Linux or macOS, replace `adb` with `./adb` to run the local executable. Connect only this tablet, using a USB **data** cable.
-5. On Samsung Android, open **Settings → About tablet → Software information**. Tap **Build number** seven times. Open **Settings → Developer options**. Turn on **OEM unlocking** if it is off. On a previously unlocked tablet it may say “Bootloader already unlocked”. If the switch is missing or blocked, stop in Samsung Android and follow the Wi-Fi check at the top of this guide. Continue only once the switch is on or shows “Bootloader already unlocked”. Enable **USB debugging** and approve your computer on the tablet.
-6. Run each command in order. Expect one tablet labelled `device`, then `5` for revision 05 and `T380DXS4CUD3` for the bootloader. Stop on a missing or different value. If the bootloader differs, check **Settings → Software update** in Samsung Android. Proceed only when the verified regional firmware reports CUD3 and revision 05. A region already on a higher bootloader revision may have no supported path to CUD3.
+1. On the tablet, turn on **USB debugging** in **Settings → Developer options**, connect it and approve the computer.
+2. Open a terminal in the extracted Platform-Tools folder and run the three commands below. On Windows use Command Prompt; in PowerShell type `.\adb` instead of `adb`. On Linux or macOS type `./adb`.
 
    ```sh
    adb devices
@@ -79,103 +399,55 @@ Build **1795815178** uses kernel source commit `267b841d277ae5d4869cc198aefec2ab
    adb -d shell getprop ro.bootloader
    ```
 
-On Windows 11, all ten installer steps passed from Samsung Android 9. The installer read the model, board revision, bootloader, Android version, battery level, and data size through Samsung’s USB driver. Not confirmed on this route: the region and account menus, turning **OEM unlocking** on, partition sizes other than data, and automatic Recovery replacement by Samsung Android. Native Linux and macOS installs remain untested. [Test record](RELEASE-NOTES.md)
+   You must see one tablet marked `device`, then `5`, then `T380DXS4CUD3`. Stop if any value differs.
+3. Remove every Google and Samsung account in **Settings → Accounts and backup → Accounts**, then turn **OEM unlocking** on unless it says “Bootloader already unlocked”.
 
-## Put LineageOS Recovery on the tablet
+### Download and check the files
 
-Recovery installs the system ZIP. **Flashing a custom image permanently trips the Samsung Knox warranty bit.** This hardware flag records custom software and can disable Samsung security services. The test tablet’s flag was already tripped and stayed tripped after the XAR restore. The first trip and the effects on individual Samsung services remain untested.
+1. From the [release page](https://github.com/CitizenEldon/lineageos-sm-t380/releases/tag/24.0-20261127), download all five files into the Platform-Tools folder: the system ZIP, `recovery.img`, `recovery.img.sig`, `releasekey.x509.pem` and `SHA256SUMS`.
+2. Check that the files arrived intact. Run `sha256sum -c SHA256SUMS` on Linux or `shasum -a 256 -c SHA256SUMS` on macOS; every line must end in `OK`. On Windows, run `Get-FileHash -Algorithm SHA256` on each file and compare the result with the table on the release page.
+3. Check who signed them. Run `openssl x509 -in releasekey.x509.pem -noout -fingerprint -sha256` and compare all 64 characters with the fingerprint on the release page, ignoring colons and capital letters. Stop if they differ.
+4. Check Recovery against that certificate. Run these two commands. The second must print `Verified OK`.
 
-1. Power off. Hold **Volume Down + Home + Power**. At the warning screen press **Volume Up**. Require **Product Name: SM-T380** in Download Mode. Read the small status text. Stop on **FRP LOCK: ON**, **OEM LOCK: ON**, or **KG STATE** or **RMM STATE** showing **Prenormal** or **Locked**. These are Samsung account or custom-image locks. To leave Download Mode, hold **Power + Volume Down** until restart. For **KG STATE: Prenormal**, return to Samsung Android, join Wi-Fi with automatic date and time on, and recheck Developer options and the Download Mode status before flashing.
-2. Choose one method and keep the tablet connected until the transfer finishes.
+   ```sh
+   openssl x509 -in releasekey.x509.pem -pubkey -noout -out recovery.pub
+   openssl dgst -sha256 -verify recovery.pub -signature recovery.img.sig recovery.img
+   ```
 
-   - **Windows (Odin).** Install the [Samsung USB driver](https://developer.samsung.com/android-usb-driver). Package the verified image with `tar --format=ustar -cf recovery.tar recovery.img` on a computer with tar. Open Odin, wait for a coloured **ID:COM** box, and select **AP → recovery.tar**. Leave the other slots empty. Under **Options**, clear **Auto Reboot** and **Re-Partition**. Click **Start** and wait for **PASS!**. With Auto Reboot off, the tablet stays on the download screen.
-   - **Linux or macOS (Heimdall).** Install [Heimdall](https://git.sr.ht/~grimler/Heimdall). Run `heimdall detect`. Once Heimdall detects the tablet, run `heimdall flash --RECOVERY recovery.img --no-reboot`. Wait for the transfer and session to finish.
+5. Rename the system ZIP to `rom.zip`. Do not unpack it. Recovery checks its signature during the install.
 
-3. In Download Mode, hold **Power + Home + Volume Down** for about seven seconds. When the screen goes black, keep **Power and Home** held and switch immediately from **Volume Down** to **Volume Up**. Release all three buttons the moment **LineageOS Recovery** appears (about ten seconds). In the test, holding them too long started Samsung Android.
+### Write Recovery
 
-   If the Download Mode warning appears, press **Volume Up** once to enter Download Mode. Nothing is written there during this step. Repeat the whole button sequence. Do not press **Volume Down** at the warning. It restarts the installed system.
+1. [Enter Download Mode](#enter-download-mode) and make the same checks of its screen.
+2. Write `recovery.img` with one of these tools. Keep the cable connected until it finishes.
+   - **Heimdall.** Run `heimdall detect`. When it finds the tablet, run `heimdall flash --RECOVERY recovery.img --no-reboot` and wait until the transfer and the session end.
+   - **Odin.** Pack the image with `tar --format=ustar -cf recovery.tar recovery.img`. Open Odin and wait for a coloured **ID:COM** box. Select **AP → recovery.tar** and leave the other slots empty. Under **Options**, clear **Auto Reboot** and **Re-Partition**. Click **Start** and wait for **PASS!**.
+3. [Start LineageOS Recovery](#start-lineageos-recovery) with the buttons and compare its two title lines. If Samsung software starts instead, assume that it has replaced Recovery, and repeat from step 1.
 
-   Check both Recovery title lines. They must read `Version 24.0 (20261127)` and `Product name - gta2swifi`. Stop if either differs. If Samsung Android or LineageOS starts, it writes its own Recovery back. At the installer’s Recovery checkpoint, answer `SAMSUNG` for one retry. The installer checks Download Mode and writes Recovery again. For a manual install, repeat from step 1. In Recovery, use **Volume** to move and **Power** to select. The retry after a missed button transition worked on Windows. The retry from the Download Mode warning screen has simulation coverage only.
+### Install the system
 
-## Install the system
-
-1. **First installation or move from a software-key build.** Select **Factory reset → Format data/factory reset**. Confirm you have an external backup, then select **Format data**. Wait for the successful format message and return to the main menu. Stop on a mount or format error.
-2. Select **Apply update → Apply from ADB**. When Recovery asks for a package, run the commands below. Require one device labelled `sideload` before sending the ZIP. If it is missing on Windows, follow [Check adb on Windows](#check-adb-on-windows) and repeat the first command.
+1. **This erases the tablet.** In Recovery select **Factory reset → Format data/factory reset → Format data**. Wait for the message that the format succeeded and go back to the main menu. Stop on a mount or format error.
+2. Select **Apply update → Apply from ADB**. On the computer run:
 
    ```sh
    adb devices
    adb -d sideload rom.zip
    ```
 
-3. Wait for Recovery to finish. Computer progress can stop near 47%. The adb source allows `adb sideload` to exit with code 0 even if Recovery rejects the install. A transfer error can give a nonzero exit code. On the **tablet**, require `Install from ADB complete` with status `0`. On a signature error or nonzero status, stay in Recovery. If asked **Install anyway?**, choose **No**.
-4. Select **Reboot system now**. Allow up to 15 minutes for the LineageOS animation and setup screen. Select your local time zone on the Date & time screen if needed. Complete setup and open **Settings → About tablet** to check the LineageOS version. This guide installs the base system without Google apps. [Release notes](RELEASE-NOTES.md)
+   The first command must show one tablet marked `sideload` before you run the second.
+3. Wait for Recovery to finish. Judge the result on the tablet, not on the computer: the computer’s progress can stop near 47%, and adb can report success even when Recovery rejected the file. The tablet must show `Install from ADB complete` with status `0`. If Recovery asks **Install anyway?**, choose **No**. On a signature error or any other status, stay in Recovery and do not restart.
+4. Only after status `0`, select **Reboot system now**. The first start can take up to 15 minutes. Complete setup and check that **Settings → About tablet** shows LineageOS 24.0.
 
-## Updating an existing installation
+## Update later
 
-**Moving to this release from Samsung software, a development build, or another ROM requires a clean install.** Back up, use the matching public Recovery and follow **Install the system**, including **Format data**. Create a new PIN. Apps must recreate keys they cannot export. Streaming apps may need a new Widevine licence.
+This is the first public release, so no update between two releases has been tested. A later release will say in its notes whether it can be installed over this one without erasing your data.
 
-To keep your data across an update, check that the new release notes list your installed public build as compatible. Check **Settings → About tablet**. If you cannot identify the build, authorize your computer and run `adb -d shell getprop ro.build.version.incremental`. Follow the update instructions for that release.
+Moving to this release from Samsung software, from a development build of this project or from another ROM always needs a clean install with **Format data**, and a new PIN afterwards. The installer in Part 7 starts only from Samsung Android 9, and Parts 1 to 4 assume Samsung Android too. From anything else, back up, then use these sections of [Install by hand](#install-by-hand) in order: step 2 of [Check the tablet](#check-the-tablet) for the board revision and bootloader, [Download and check the files](#download-and-check-the-files), [Write Recovery](#write-recovery) and [Install the system](#install-the-system).
 
-In **Updater → menu → Preferences**, leave **Update recovery** on to keep Recovery matched to Android. Enabling it checks Recovery immediately and replaces a different image. Android also checks on first boot after an update. Turn it off only to keep a different Recovery. A complete update between public releases remains untested with either setting.
+In the **Updater** app, under **menu → Preferences**, leave **Update recovery** on. It keeps Recovery matched to the installed system.
 
-## If a step fails
+<a id="return-to-samsung-stock"></a>
 
-An interrupted Recovery write, partial transfer, lost cable, failed format, rejected ZIP, and sideload retry lack a hardware test.
+## Return to Samsung software
 
-| What you see | What to do |
-| --- | --- |
-| No device or `unauthorized` in Android | Unlock the tablet and accept the USB debugging prompt. Reconnect with a known data cable. On Windows, use the Samsung driver for stock Android or the [adb driver instructions](#check-adb-on-windows) for LineageOS. Run `adb devices` again. |
-| **Custom binary blocked by FRP lock** or **Only official released binaries are allowed** | Stop. Restart Samsung Android, check that OEM unlocking is on and that you removed all Google and Samsung accounts, and recheck Download Mode before retrying. |
-| No ID:COM box or Heimdall handshake error | Check that the tablet shows Download Mode. Re-enter it and retry with a data cable. If Heimdall still fails, use the Windows procedure. |
-| Android starts after flashing, or Samsung Recovery opens | If Android started, answer `SAMSUNG` at the installer’s Recovery checkpoint. For a manual install or Samsung Recovery, repeat the Recovery flash and button sequence above. |
-| Power + Volume Down returns to Recovery | This occurs only if Android started Recovery, for example through **Restart → Recovery**. Select **Reboot system now** in Recovery to start Android. |
-| No `sideload` device, or ZIP cannot be opened | Select **Apply from ADB** again. Follow [Check adb on Windows](#check-adb-on-windows) if applicable. Check the data cable and the folder containing `rom.zip`. |
-| Signature failure, wrong model or failed wipe | Record the exact message and both build names. Recheck the model, release files and verification results. Stop if the ZIP fails verification. |
-| Repeated restarts or no setup screen | Return to Recovery with **Power + Home + Volume Up**. Release all buttons as soon as Recovery appears. Record the error, bootloader and build. Preserve data when diagnosing an update. After a first installation with an external backup, repeat the format and sideload once. If it still fails, use the stock restore procedure. |
-
-## Return to Samsung stock
-
-**This restore erases the tablet.** You need an intact CUD3 bootloader, matching firmware for the original sales region, a verified external backup, and access to the accounts used on the tablet.
-
-Heimdall 2.1.0 on Debian 13 restored all six XAR images in 4 min 44 s. The 8,192-byte live PIT passed the comparison with the 7,148-byte factory PIT. The restore used `adb reboot bootloader` from LineageOS instead of the buttons, and nobody checked the Download Mode screen at entry. On this release, `adb reboot bootloader` reached Download Mode in about 12 seconds. `adb reboot download` restarted LineageOS.
-
-The buttons reached Samsung Recovery on the first attempt. Samsung Android 9 (`PPR1.180610.011.T380DXS4CUD3`) completed setup with region XAR/USA and a full-size data partition (about 11.1 GB). Wi-Fi and USB debugging worked, and Knox stayed tripped. Odin restore, Heimdall restore on Windows or macOS, other regions, account recovery, and restores with a Samsung or Google account remain untested. [Release test record](https://github.com/CitizenEldon/lineageos-sm-t380/releases/tag/24.0-20261127)
-
-1. Charge to at least 50%, remove removable storage, and connect only this tablet with a direct data cable. Check the model, board, bootloader and original region as in **Prepare**. For XAR, the system and bootloader are `T380DXS4CUD3` and the regional component is `T380XAR4CUA2`. Stop if the firmware, region or partition layout differs.
-2. Unzip the firmware. Open the matching `AP_…tar.md5` and regular `CSC_…tar.md5` as tar archives, for example with 7-Zip. Extract only the six listed images into an empty folder. From the regular CSC, also extract the partition information table (PIT) to compare with the tablet. The XAR table is `GTA2SWIFI_SEA_OPEN.pit`. Leave BL, HOME_CSC, AP/persist, radio firmware and update metadata alone.
-
-   | Source | Images to extract |
-   | --- | --- |
-   | AP | `recovery.img.lz4`, `system.img.ext4.lz4`, `userdata.img.ext4.lz4`, `boot.img.lz4` |
-   | Regular CSC | `hidden.img.ext4.lz4`, `cache.img.ext4.lz4` |
-
-3. Enter Download Mode and check **PRODUCT NAME: SM-T380**. Use Heimdall to read the live table before either transfer. On Windows Heimdall needs WinUSB on the **Download Mode device** (`04E8:685D`). In Zadig select **Options → List All Devices**, clear **Ignore Hubs or Composite Parents**, verify the USB ID and select the physical device with no interface number. Install WinUSB for that device only. Run `heimdall download-pit --output live.pit --no-reboot`.
-
-   Check the 7,148-byte XAR factory PIT against its SHA-256. The live PIT must match the complete factory file except for any trailing zeros added by Heimdall. For XAR, run this command in the folder containing both PIT files. Outside Windows, use `python3` in place of `py -3`. Stop on any mismatch or uncertain identity.
-
-   ```text
-   py -3 -c "import hashlib, pathlib, sys; f=pathlib.Path('GTA2SWIFI_SEA_OPEN.pit').read_bytes(); live=pathlib.Path('live.pit').read_bytes(); sys.exit(0 if hashlib.sha256(f).hexdigest()=='d9b076d2482894de7413192ad05bbc483a4d87de8c02a3781954c8277bdaf38d' and live.startswith(f) and not any(live[len(f):]) else 'PIT mismatch: stop')"
-   ```
-
-4. Choose **one** transfer method. Keep the backup and log. Leave the cable connected until the transfer ends.
-
-   **Windows with Odin.** Create two restricted tar files in the folder containing the six compressed images. Check each tar with `tar -tf`. Its contents must match the corresponding command below. The original AP contains additional partitions, and the regular CSC contains a PIT. Never load those whole archives for this six-partition restore.
-
-   ```powershell
-   tar --format=ustar -cf restore-AP.tar recovery.img.lz4 system.img.ext4.lz4 userdata.img.ext4.lz4 boot.img.lz4
-   tar --format=ustar -cf restore-CSC.tar hidden.img.ext4.lz4 cache.img.ext4.lz4
-   ```
-
-   After the PIT read, start a fresh Download Mode session. In Device Manager, check the hardware ID `04E8:685D`. Open **Properties → Driver → Roll Back Driver**, or **Update driver → Browse my computer → Let me pick**, and select the Samsung USB composite driver.
-
-   Open an Odin version with Samsung LZ4 support and wait for a coloured **ID:COM** box. Put `restore-AP.tar` in **AP** and `restore-CSC.tar` in **CSC**. Leave **BL**, **CP**, **USERDATA** and **PIT** empty. Clear **Auto Reboot**, **Re-Partition** and **NAND Erase**. Click **Start** once and wait for **PASS!**. Stop on any other result.
-
-   **Heimdall.** Stay in the Download Mode session used for the PIT read. On Windows, keep WinUSB. Decode each of the six LZ4 members with the LZ4 command-line tool, for example `lz4 -d recovery.img.lz4 recovery.img`. Repeat for each filename in the table, dropping only the final `.lz4` for the output. Keep the four ext4 files in Samsung’s sparse format. Run the transfer as one command.
-
-   ```text
-   heimdall flash --resume --no-reboot --pit live.pit --RECOVERY recovery.img --SYSTEM system.img.ext4 --HIDDEN hidden.img.ext4 --CACHE cache.img.ext4 --USERDATA userdata.img.ext4 --BOOT boot.img
-   ```
-
-   Wait for six successful uploads and a successful session close. The PIT identifies the partitions for Heimdall. Leave repartitioning off. If either transfer fails, keep the log and Download Mode screen. Stop before booting a partially written system.
-
-5. After success, hold **Power + Home + Volume Down** until the display goes black, then switch **Down** to **Up** while holding Power and Home. Release all buttons as soon as Samsung Recovery appears. Let Samsung Recovery apply the regional configuration and resize storage. Stop on any mount, verification or resize error. After both steps succeed, choose **Reboot system now** if needed. In Samsung setup verify Android 9, bootloader CUD3, region, 16 GB capacity, Wi-Fi and USB before restoring personal files.
+See [Return to Samsung software](RETURN-TO-STOCK.md). It erases the tablet again and does not clear the Knox flag.

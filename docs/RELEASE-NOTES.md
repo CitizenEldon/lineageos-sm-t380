@@ -1,63 +1,121 @@
-# LineageOS 24.0 for the Galaxy Tab A 8.0 (2017) Wi-Fi
+# Release notes: LineageOS 24.0 for the SM-T380
 
-Build **1795815178** supports the **16 GB SM-T380 Wi-Fi, board revision 05**, with Samsung bootloader **T380DXS4CUD3**. Tests cover one US (XAR) tablet. Other revisions, capacities, regions, and bootloaders are unverified. Do not install on the LTE SM-T385. Kernel source commit: `267b841d277ae5d4869cc198aefec2abc630592c`. [Release files and owner install result](https://github.com/CitizenEldon/lineageos-sm-t380/releases/tag/24.0-20261127) · [Installation guide](INSTALL.md)
+Release **24.0-20261127**, build **1795815178**. This page says what works, what does not, and what was tested. To install, follow the [install guide](INSTALL.md). The files and their verification values are on the [release page](https://github.com/CitizenEldon/lineageos-sm-t380/releases/tag/24.0-20261127).
 
-## Before installing
+## Summary
 
-A first install erases internal storage. Open your backup on another device and keep your account recovery codes. Apps must replace keys they cannot export. Installing custom software permanently trips the Knox warranty flag. A stock restore cannot reset Knox. The test tablet’s flag was already tripped and stayed tripped after the XAR restore. The first unlock and first Knox trip remain untested.
+- Everyday hardware works: screen, touch, buttons, Wi-Fi, Bluetooth, GPS, both cameras, speaker, headphones, microphone, microSD, charging and sleep.
+- Known not to work: 10-bit HDR video in Gallery, and files on Mac-formatted USB drives. Several other things are limited or were never tested; the tables below name them.
+- Google apps are not included.
+- Every result comes from **one tablet**. The hardware results come from earlier builds of this project, called *development builds* below, except where the text says “on this release”.
 
-The bootloader stays unlocked and does not authenticate the installed system at startup. Apps receive software key attestation. Banking, work, and streaming apps can require a certified device or a new licence. Untested risks include app rejection, licence renewal, key replacement, loss of Samsung services, bootloader tampering, PIN capture, and irreversible changes to secure storage.
+## Supported tablet
 
-| Installation route | What the test covers |
-| --- | --- |
-| Windows 11 installer from Samsung Android 9 | All ten steps passed on this release from a fresh checkout in a standard account, on a tablet that had been unlocked before. The installer downloaded four files from GitHub in about 40 seconds and verified their hashes, the certificate fingerprint, and the Recovery signature. The USB port already used WinUSB for Download Mode, so the installer skipped Zadig. Windows bound the preinstalled Google driver in Recovery. The first Recovery button sequence was held too long and Samsung Android started. The installer’s `SAMSUNG` retry wrote Recovery again, and the second sequence reached Recovery. Formatting succeeded and sideload took three minutes (status 0). After setup with a PIN, **About tablet** showed LineageOS 24.0. |
-| Windows 11 installer from LineageOS | All ten steps passed from unlocked LineageOS through first setup. The tested build shares the release kernel and differs only in the welcome screen, Settings tap effect, and three Settings rows. Windows detected Samsung’s Download Mode driver and bound the staged Google driver. The test used command-line WinUSB setup, local files, and the Recovery retry. **About tablet** showed `24.0-20261127-UNOFFICIAL-gta2swifi`. |
-| Update to this release | The owner account, Wi-Fi connection, and USB debugging authorization survived. Development tests cover encrypted files and automatic Recovery replacement. Updates between published releases remain untested with replacement on or off. |
-| Return to Samsung Android 9 | On Debian 13, Heimdall 2.1.0 restored all six XAR images in 4 min 44 s. The restore used `adb reboot bootloader` from LineageOS instead of the buttons, and nobody checked the Download Mode screen at entry. Samsung Recovery opened on the first button attempt. Samsung setup completed with about 11.1 GB of data capacity. Wi-Fi and USB debugging worked. Odin restore, Heimdall restore on Windows or macOS, other regions, account recovery, and restores with a Samsung or Google account remain untested. |
+Galaxy Tab A 8.0 (2017) Wi-Fi, model **SM-T380**, 16 GB, board revision **05**, with Samsung bootloader **T380DXS4CUD3** and Samsung Android 9. The test tablet was sold in the United States (region XAR). Other board revisions, storage sizes, regions and bootloader versions are unverified. Do not install on the LTE model SM-T385.
 
-The Windows install from Samsung Android departed from the guide. An agent typed the owner’s replies while the owner handled the tablet. The accounts checkpoint was confirmed while **OEM unlocking** was missing. Download Mode then showed **KG STATE: Prenormal**, and nothing was written until the Wi-Fi check in the installation guide cleared it. The retry entered Download Mode with `adb reboot download` from Samsung Android, and its screen was not read again. The Recovery title lines were not read out.
+## What you give up
 
-First-time tool setup on a blank PC, hosted-model setup, the Zadig window, Device Manager fallback, Samsung driver rollback, native Linux and macOS installs, and manual Odin Recovery transfer remain untested. The button retry from the Download Mode warning screen has simulation coverage only. Button holds and the first-boot allowance are approximate. Interrupted writes, lost cables, failed formats, rejected ZIPs, and sideload retries lack hardware trials. Offline checks verified ZIP and Recovery signatures, contents, and source identity. Linux also passed the GitHub download and verification step. Resuming an interrupted download remains untested.
+- **Your data.** A first install erases the tablet. Apps lose any keys that are stored only on the tablet and must create new ones.
+- **The Knox flag.** Installing other software sets Samsung’s Knox warranty flag for good, and a return to Samsung software does not clear it. The test tablet’s flag was already set, so the first unlock and the first setting of the flag are untested, and so is the loss of Samsung services that depend on it.
+- **Start-up checking.** The bootloader stays unlocked and Android Verified Boot is off. Recovery checks the signature of the file it installs, but the tablet does not check its software at each start. Someone holding the tablet could replace Android and capture your PIN at your next unlock.
+- **Certification.** Apps that ask for proof of hardware key protection get a software certificate instead. Banking, work and streaming apps may refuse it or need a new licence. No individual app was tested.
 
-## First setup
+### What the screen lock still protects
 
-The English welcome title and both buttons fit in portrait and landscape at the tested font size. Other languages, large fonts, and button actions across languages are unverified. The Wi-Fi page is wider than the other pages, its advanced options sit against the card edge, and **Back** from **Set a PIN** returns to **LineageOS features**.
+Set a PIN, pattern or password. On a development build, all three unlocked the tablet. Samsung’s secure hardware stored the encryption and signing keys of apps and checked the PIN. After a restart, private files and a PIN-protected app key stayed locked with a wrong PIN and opened with the right one.
 
-On the same-kernel build tested from LineageOS, new users and guests could see navigation symbols at the bottom left after **Skip** on the restore page. They disappear at Home. First-owner setup lacks a comparison.
+Limits: some system data is readable before the first unlock. Android delays a retry after a wrong PIN, but whether the hardware enforces that delay is unverified. Samsung’s key and PIN services write to a protected storage area (RPMB) that no backup can restore. Tampering and PIN capture were not tested.
 
-## Hardware on the test tablet
+## What works
 
-Four checks passed on this release: model and board identity, startup, SELinux enforcement, and 800 × 1280 display at 60 Hz. On development software, 29 checks passed, ten needed a person or equipment, and none failed. The table describes development tests unless it specifies the release.
-
-| Feature | Result and limits |
-| --- | --- |
-| Home and controls | With the standard LineageOS Home app, a new user and guest each completed setup, kept Home visible for two minutes, and returned to the owner’s Home. A fresh Home screen showed a two-row clock. Touch, navigation and side buttons, rotation, and scrolling worked. |
-| Microphone and sound | Recorder and Camera use the microphone on the top edge near the headphone jack. Both apps use moderate noise suppression, 10 dB gain, and a 4 dB treble lift. Recorded speech at arm’s length was 28.7 dB above background. Speaker and wired headphone playback worked. Wired headset microphone routing and buttons are untested. On this release, Recorder’s **Good quality** records at 8 kHz. Choose high-quality PCM for clearer speech. |
-| Wi-Fi and Bluetooth | Wi-Fi reconnected and transferred files. A phone used the hotspot. On 5 GHz channel 36 the driver’s power limit was 12 dBm with a hand at the bottom and 17 dBm at the top. Radiated power is unmeasured. A Bluetooth keyboard and headset playback worked. Bluetooth headset call audio, microphone, and buttons are untested. |
-| GPS | With assisted GPS on, the receiver accepted three orbit-data downloads. Three outdoor starts averaged 5.4 seconds to a first position. All 236 reports succeeded, with mean estimated accuracy of 4.8 m. Actual error, the cause of the fix times, and prediction status for individual satellites are unverified. Apps such as GPSTest cannot show that status. Automatic time zone by location is untested. |
-| Cameras and video | Both cameras saved photos and 1080p video with mono sound. Auto flash can fire readily. A matched comparison with Samsung software is untested. H.264, 8-bit HEVC, VP9, AV1, and a Widevine L3 test clip played. Gallery showed a black screen for 10-bit HDR10 HEVC. Commercial streaming is untested. Apps need a 64-bit ARM version. |
-| Storage | MicroSD worked. Physical exFAT file reads and writes passed with a different kernel, which also had connection failures. A development build with the release USB driver passed 25 software-controlled reconnects and raw reads on another drive. Physical exFAT file access with this driver is untested. FAT32 file access passed on a disk image. Android detected journaled Mac OS Extended (HFS+) but could not open its files. Adopted storage and non-storage USB accessories are untested. |
-| Screen lock and backups | PIN, pattern, and password worked. Samsung secure hardware held app keys and checked the PIN. After restart, private files stayed locked with the wrong PIN and opened with the correct PIN. Hardware enforcement of the PIN delay is unverified. Seedvault restored one app’s data and backed up a picture. Full-device restore is untested. |
-| Sleep and apps | The tablet entered deep sleep with Wi-Fi on and USB data disconnected. USB data kept it awake. Screen recording with sound, PDF printing, and unpinning an app with Back and Overview key events worked. Unpinning with the physical buttons, the cover sensor, and sustained heavy load are untested. |
-| Overnight battery loss | On this release, the battery fell from 95% to 89% in 11 h 24 min unplugged on Wi-Fi. It lost five percentage points in 11 h 15 min with the screen off (about 0.44% per hour) and the sixth during about ten minutes of use. The tablet slept for 90% of the screen-off time. With Wireless debugging on, the Wi-Fi chip woke the tablet for multicast traffic about 850 times per hour. This was a worst case. Drain with Wireless debugging off is unmeasured. Android estimated 7 days 19 hours of standby from a full charge. |
-| Optional Google apps | The release contains no Google apps. With MindTheGapps on a wiped development system, reopening an unresponsive Android Setup completed offline setup. Play Store opened and Play services ran. Google online setup and other add-ons are untested. |
+| Feature | Result | Limits and untested points |
+| --- | --- | --- |
+| Start-up and identity | On this release: the tablet starts, reports the right model and board, enforces SELinux, and shows 800 × 1280 at 60 Hz. | — |
+| First setup | On this release, the English welcome title and both buttons fit in portrait and landscape. | Other languages and large fonts are unverified. The Wi-Fi page is wider than the others and its advanced options sit against the card edge. **Back** from **Set a PIN** returns to **LineageOS features**. On a development build with the same kernel as the release, new users and guests could see navigation symbols at the bottom left after **Skip** on the restore page; they disappear at Home. |
+| Home and controls | Touch, the navigation and side buttons, rotation and scrolling work. A new user and a guest each completed setup and kept a working Home screen. | — |
+| Microphone and sound | Recorder and Camera record through the microphone on the top edge near the headphone jack. Speech recorded at arm’s length was 28.7 dB above the background. Speaker and wired headphones play. | Recorder’s **Good quality** setting records at 8 kHz; choose high-quality PCM for clearer speech. A wired headset’s microphone and buttons are untested. |
+| Wi-Fi | Reconnects, transfers files, and shares a connection as a hotspot. The grip sensor lowers Wi-Fi power when a hand is at the bottom edge: on 5 GHz channel 36 the limit was 12 dBm with a hand at the bottom and 17 dBm with it at the top. | Radiated power was not measured. |
+| Bluetooth | A keyboard and headset playback worked. | Call audio, the headset microphone and headset buttons are untested. |
+| GPS | With assisted GPS on, three outdoor starts took 5.4 seconds on average to a first position, with an estimated accuracy of 4.8 m. | True position error was not measured. Automatic time zone by location is untested. Apps such as GPSTest cannot show whether each satellite’s prediction data was used. |
+| Cameras | Both cameras save photos and 1080p video with mono sound. | Auto flash can fire readily in indoor light. No side-by-side comparison with Samsung software was made. |
+| Video playback | H.264, 8-bit HEVC, VP9 and AV1 play. A Widevine L3 test clip played. | Gallery shows a black screen for 10-bit HDR10 HEVC. Commercial streaming services are untested. Apps need a 64-bit ARM version. |
+| Storage | microSD works. FAT32 file access passed on a disk image. | On a physical exFAT USB drive, file access passed only with a different kernel; with the release’s USB driver, reconnecting and raw reads passed on another drive, and file access is untested. Android detects a Mac-formatted (HFS+) drive but cannot open its files. Adopted storage and USB accessories other than drives are untested. |
+| Backups | Seedvault restored one app’s data and backed up a picture. | A full-device restore is untested. |
+| Sleep | The tablet reaches deep sleep with Wi-Fi on and USB data disconnected. | An active USB data connection keeps it awake. The cover sensor and sustained heavy load are untested. |
+| Battery drain | On this release, unplugged on Wi-Fi, the battery lost 5 points in 11 h 15 min with the screen off, about 0.44% an hour, and slept for 90% of that time. Android estimated 7 days 19 hours of standby from full. | Wireless debugging was on during the measurement and woke the Wi-Fi chip about 850 times an hour, so this is a worst case. Drain with it off was not measured. |
+| Other | Screen recording with sound and PDF printing work. | Unpinning a pinned app was tested with simulated key presses only, not with the physical buttons. |
+| Google apps | None are included. On a wiped development build with MindTheGapps added, offline setup completed after Android Setup was reopened once, Play Store opened and Play services ran. | Google online setup and other add-on packages are untested. |
 
 ## Charging control
 
-Open **Settings → Battery → Charging control**. Turn the switch on (the default is off), choose **Limit charging**, and select a percentage. Charging pauses at the limit.
+You can stop charging at a level you choose. Open **Settings → Battery → Charging control**, turn the switch on (it is off by default), choose **Limit charging** and select a percentage. Charging pauses when the battery reaches the limit.
 
-On this release, with the limit at 80% and the tablet on a computer’s USB port, all nine readings over 27 hours showed 89% and **Not charging**. Battery temperature ranged from 20.7 to 21.2 °C. The battery never fell to the limit, so charging resumption at the limit remains untested on the release.
+What to expect:
 
-On development software with one USB supply, the battery charged from 96% to the 97% limit and showed **Not charging**. Disabling the limit resumed charging. A restart reapplied the enabled limit.
+- Readings suggest that the cable supplies most of the power while charging is paused, but the battery can still lose charge.
+- A safety floor protects a low battery. Charging does not pause while the battery is below 25%. If the battery falls to 15% or below during a pause, charging starts again whatever the limit says. The limit is expected to apply again when the battery has charged back up to the level you chose; this was not observed on a battery that had actually fallen that far.
+- **If the charging service crashes, normal charging resumes** and the battery charges past the limit. Settings still shows the limit. Restart the tablet to apply it again.
 
-Current readings suggest the cable supplies most power during a pause, but the battery can lose charge. A new pause needs at least 25%. At 15% or below, charging resumes. Once the battery reaches 25% again, request a new pause. Tests used simulated low readings on a nearly full battery. Physically low charge, weak or other supplies, reconnecting at the limit, thermal and fault cutoffs, charging while powered off, thermistor switching, sustained throttling, learned capacity, and runtime remain untested. First-boot defaults come from image and development checks.
+What was tested:
 
-**If the charging service crashes, normal charging resumes.** Settings keeps the limit, but the battery continues charging after the service restarts. Restart the tablet to apply the saved limit.
+- On this release, with the limit at 80% and the tablet on a computer’s USB port, nine readings over 27 hours all showed 89% and **Not charging**, at 20.7 to 21.2 °C. The battery never fell to 80%, so charging **resuming** at the limit is untested on the release.
+- On a development build, the battery charged from 96% to a 97% limit and then showed **Not charging**. Turning the limit off resumed charging, and a restart applied the limit again.
+- The 25% and 15% thresholds were tested with simulated readings on a nearly full battery.
+- Untested: a battery that is almost empty, wall chargers and weak supplies, reconnecting at the limit, heat and fault cut-offs, and charging while powered off.
 
-## Known issues and limits
+## Known issues
 
-- **Recovery.** If Android started Recovery, for example through **Restart → Recovery**, **Power + Volume Down** restarts into Recovery again. Select **Reboot system now** to start Android. This affects only Recovery started by Android. Starting after a full shutdown, kernel panic, and special boot targets lack release tests.
-- **PIN entry.** Wait until the lock-screen keypad appears. Taps during its appearance can arrive late or go missing. For faster feedback, open **Settings → Security & privacy → Device unlock → Screen lock**, confirm your PIN, and turn on **Enhanced PIN privacy** under **Screen lock settings**. On the same-kernel build tested from LineageOS, the settled keypad responded in about 170 ms with the option on and 280 ms with it off. Secure rendering hides individual digit timings. The release Settings path comes from source.
-- **Animation speed.** To shorten the standard animations, tap **Settings → About tablet → Build number** seven times. Open **Settings → System → Developer options** and set **Window animation scale**, **Transition animation scale**, and **Animator duration scale** to **.5x**. Loading time stays the same. The Settings source confirms that turning off Developer options restores standard speed.
-- **Settings and display.** Tapping a Settings row shows a smooth wave in the tested light and dark themes. Battery omits **Battery light**. Display omits **Colors** and **Auto-rotate screen**. Use **Rotation settings**. The on-screen flash looks grainy when you connect a cable. Other tap targets and cable types are unverified. Thin curves such as the Settings search outline can look stepped. The 8-inch screen has about 189 pixels per inch from its nominal dimensions. The outline itself is unmeasured. [Settings resource sources](https://github.com/CitizenEldon/android_device_samsung_gta2swifi/blob/lineage-24.0/SOURCES.md#settings-resource-overlays)
-- **Apps.** In development tests, the **Security update** label in Updater wrapped over four lines in portrait. Some browser camera pages needed a tap on Play. Reported issues include browser exits while typing, lost wallpaper choices on rotation, stale storage totals after deletion, a narrow landscape camera preview, and slow app launches. These observations are unverified on the release.
+- **PIN entry is slow to respond.** Wait until the lock-screen keypad has fully appeared; taps during its appearance can arrive late or be lost. For faster feedback, open **Settings → Security & privacy → Device unlock → Screen lock**, confirm your PIN, and turn on **Enhanced PIN privacy** under **Screen lock settings**. On a development build with the same kernel as the release, the keypad then responded in about 170 ms instead of 280 ms. The menu path comes from the source code and was not checked on the release.
+- **Animations feel slow.** To shorten them, tap **Settings → About tablet → Build number** seven times, open **Settings → System → Developer options** and set **Window animation scale**, **Transition animation scale** and **Animator duration scale** to **.5x**. Loading times stay the same. Turning Developer options off restores the standard speed.
+- **Recovery restarts into Recovery.** If Android itself started Recovery, for example through **Restart → Recovery**, then **Power + Volume Down** restarts into Recovery again. Select **Reboot system now** to start Android. Recovery’s behaviour after a full shutdown or a system crash was not tested on the release.
+- **Three settings are missing on purpose.** Battery has no **Battery light**. Display has no **Colors** and no **Auto-rotate screen**; use **Rotation settings**. The [device repository](https://github.com/CitizenEldon/android_device_samsung_gta2swifi/blob/lineage-24.0/SOURCES.md#settings-resource-overlays) explains how they are removed.
+- **Display details.** The flash on the screen when you connect a cable looks grainy. Thin curves, such as the outline of the Settings search box, can look stepped; the screen has about 189 pixels per inch.
+- **Seen on development builds, not rechecked on the release:** the **Security update** label in Updater wraps over four lines in portrait; some browser camera pages need a tap on Play; the browser can close while you type; a wallpaper choice can be lost on rotation; storage totals can be stale after deleting files; the camera preview is narrow in landscape; apps can be slow to open.
+
+## What was tested
+
+All tests used the one tablet described above. Its bootloader had been unlocked before these tests and its Knox flag was already set.
+
+The automatic hardware check ran in full on a development build: 29 checks passed, ten needed a person or equipment, and none failed. Four of them (identity, start-up, SELinux and display) were repeated on this release and passed.
+
+| Route | Result |
+| --- | --- |
+| Windows 11 installer, from Samsung Android 9 | All ten steps passed on this release, in a standard Windows account, from a fresh copy of the project. The four files downloaded in about 40 seconds and passed every check. The first attempt to start Recovery was held too long and Samsung Android started; the installer’s `SAMSUNG` retry wrote Recovery again and the second attempt worked. The erase succeeded, the transfer took three minutes and Recovery reported status 0. After setup with a PIN, **About tablet** showed LineageOS 24.0. |
+| Windows 11 installer, from LineageOS | All ten steps passed with an earlier installer (commit `34951921ff2af428c4d1a71c2100cce7c854fb0f`) and a build that has the same kernel as the release and differs in the welcome screen, the Settings tap effect and three Settings rows. It used files already on the computer and a command-line driver change, and it needed the Recovery retry. **About tablet** showed `24.0-20261127-UNOFFICIAL-gta2swifi`. |
+| Download and checks on Linux | The release installer downloaded the files from GitHub and verified them. |
+| Update to this release | The tablet received this release as an update and kept the owner account, the Wi-Fi connection and the USB debugging approval. Encrypted files and the automatic replacement of Recovery were checked on development builds. |
+| Return to Samsung Android 9 | Heimdall 2.1.0 on Debian 13 restored all six images for region XAR in 4 min 44 s. Samsung’s Recovery opened on the first button attempt, and Samsung setup completed with about 11.1 GB of data space. Wi-Fi and USB debugging worked. The Knox flag stayed set. |
+
+**Agents.** A rehearsal is a simulated install without a tablet. It has four scenarios: everything passes, the wrong tablet, a damaged download, and a person who declines. With the release installer, Claude Code with Claude Haiku 5.5 and Codex with GPT-6.2 Sol passed all four scenarios with both launchers (Bash and PowerShell, run on Linux); Haiku needed a second attempt in two runs. With an earlier version of the installer, OpenCode with DeepSeek V4.1 Flash passed all four. In the first Windows install on the tablet, OpenCode with DeepSeek V4.1 Flash started the installer and relayed its first stop correctly. In both Windows installs the checkpoint answers were then typed for the owner, so no test has had an agent guide a person who answers the checkpoints themself.
+
+**How the Windows install from Samsung Android differed from the guide.** An agent typed the answers at the checkpoints while the owner handled the tablet and reported its screen. The accounts checkpoint was confirmed although **OEM unlocking** was missing at that moment. Download Mode then showed **KG STATE: Prenormal**, and nothing was written until the Wi-Fi wait described in the install guide had cleared it. The retry entered Download Mode with `adb reboot download` from Samsung Android, and its screen was not read again. The Recovery title lines were not read out.
+
+On that computer, Download Mode already used the WinUSB driver and the Google USB Driver was already installed.
+
+**How the restore differed from the guide.** Download Mode was entered with `adb reboot bootloader` instead of the buttons, and nobody read the Download Mode screen at that point.
+
+**Samsung’s lock after the restore.** After Samsung setup without a network, **OEM unlocking** was absent and Download Mode showed **KG STATE: Prenormal**. Ten seconds after the tablet joined Wi-Fi with automatic date and time on, Samsung’s KnoxGuard service changed the state from Prenormal to Checking. **OEM unlocking** then showed “Bootloader already unlocked”, Download Mode showed no KG STATE line, and the bootloader accepted LineageOS Recovery. This tablet had been unlocked before, has no SIM and was never on a carrier or payment plan.
+
+**Never tested:**
+
+- A tablet that was never unlocked, including turning **OEM unlocking** on and the first setting of the Knox flag.
+- An agent guiding a person who answers the checkpoints themself, on a tablet.
+- Beginning a new installer attempt after one has ended.
+- Setting up the tools on a computer that has none of them, and the Zadig driver change.
+- An install from Linux or macOS, and an install by hand with Odin.
+- The Device Manager driver procedures on Windows.
+- The Samsung menu paths that the install guide gives for the sales region and for removing accounts.
+- The retry from the Download Mode warning screen (run in simulation only).
+- An interrupted transfer, a lost cable, a failed erase, a rejected file, a sideload retry, and resuming an interrupted download.
+- Whether Samsung Android replaces LineageOS Recovery with its own when it starts.
+- An update from one public release to another.
+- A restore with Odin, a restore on Windows or macOS, other regions, account recovery, and a restore on a tablet that had a Samsung or Google account.
+
+Button hold times and the 15-minute allowance for the first start are approximate.
+
+## Build details
+
+- Kernel source commit: `267b841d277ae5d4869cc198aefec2abc630592c`
+- Recovery title lines: `Version 24.0 (20261127)` and `Product name - gta2swifi`
+- Source repositories: listed in the [local manifest](../local_manifests/gta2swifi.xml)
+- Hardware and driver reference: [docs/dev/HARDWARE.md](dev/HARDWARE.md)

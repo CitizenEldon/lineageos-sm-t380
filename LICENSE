@@ -7,5 +7,5 @@ Upstream source and the Linux kernel retain their existing notices and
 licenses. The kernel repository includes its COPYING and LICENSES files.
 
 Proprietary binaries and firmware are not relicensed by this repository.
-See docs/LICENSING.md and the complete included Qualcomm firmware terms.
+See the Licences section of README.md and the complete included Qualcomm firmware terms.
 No blanket open-source license applies to the compiled OS or recovery image.
