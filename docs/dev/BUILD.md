@@ -1,18 +1,22 @@
 # Build and test LineageOS for the SM-T380
 
-This guide is for developers. It builds and signs LineageOS 24.0 for the 16 GB SM-T380, board revision 05, with Samsung CUD3 firmware, and then tests the result. To install the published release, use the [install guide](../INSTALL.md) instead.
+Target: LineageOS 24.0, 16 GB SM-T380 rev05, Samsung CUD3 firmware. For published binaries, see the [install guide](../INSTALL.md).
 
-The hub holds the installer, tools and manifests. The device and kernel repositories support the tablet. The vendor repository contains the extractor, file lists and generated build definitions. Supply the proprietary files separately.
+The `CitizenEldon` Launcher3 and Jelly forks use `lineage-24.0`. The device overlay centers five dock icons. Launcher3 handles hardware-key taskbar and navigation spacing. Jelly synchronizes address suggestions with typing. Return each app to upstream when its branch includes the fix.
 
-Two application forks use branch `lineage-24.0` under `CitizenEldon`. The device overlay centers the five default dock icons. Launcher3 removes the space reserved for navigation buttons and hides the taskbar buttons on tablets with hardware keys. Jelly keeps address suggestions in step with typing. Use the upstream app when its branch includes the corresponding fix.
+## Requirements
 
-You need an x86-64 Linux computer with a case-sensitive filesystem, 400 GB of free SSD space and 32 GB of RAM, the Repo tool, Git LFS, ccache, the Android host build packages, and the Samsung CUD3 firmware plus the donor files named in the device repository’s `SOURCES.md`. A full build from a fresh public checkout has not been tested on such a computer.
+- x86-64 Linux, case-sensitive filesystem, 400 GB free on SSD, 32 GB RAM.
+- Repo, Git LFS, ccache and Android host build packages.
+- Samsung CUD3 firmware and the donor files in the device repository’s `SOURCES.md`. Supply proprietary files separately.
 
-The [release manifest](../../local_manifests/release.xml) pins all 1,245 projects used for build **1796736965**. The separate [device manifest](../../local_manifests/gta2swifi.xml) pins six projects at their December commits. The other projects follow your LineageOS checkout.
+A full build from a fresh public checkout on this configuration is untested.
+
+[release.xml](../../local_manifests/release.xml) pins the full tree for build `1796736965`. [gta2swifi.xml](../../local_manifests/gta2swifi.xml) pins six projects and leaves the rest at your LineageOS revisions.
 
 ## Sync the release sources
 
-Start in a checkout of this hub at tag `24.0-20261208`. Repo can use the hub itself as its manifest repository. Use a new Android tree so an older local manifest cannot override the pins.
+Start in the hub checkout at tag `24.0-20261208`. Use a new Android tree to avoid local manifest overrides.
 
 ```bash
 set -e
@@ -25,7 +29,7 @@ repo init -u https://github.com/CitizenEldon/lineageos-sm-t380.git \
 repo sync -c -j4
 ```
 
-Stage the CUD3 and donor files listed in the device repository’s `proprietary-files.txt` files. Take the WCNSS and Venus firmware from `NON-HLOS.bin` in the BL archive. From the Android root, run `vendor/samsung/gta2swifi/extract-files.sh /absolute/path/to/staged-dump`. Check the 309 extracted payloads against the [release hashes](../../local_manifests/vendor-payloads.sha256).
+Stage CUD3 and donor inputs from the device repository’s `proprietary-files.txt` lists. Extract WCNSS and Venus firmware from `NON-HLOS.bin` in BL. From the Android root run `vendor/samsung/gta2swifi/extract-files.sh /absolute/path/to/staged-dump`. Verify all 309 payloads against the [release hashes](../../local_manifests/vendor-payloads.sha256).
 
 ```bash
 (cd vendor/samsung/gta2swifi && sha256sum -c "$hub/local_manifests/vendor-payloads.sha256")
@@ -37,19 +41,19 @@ If upstream changes the Settings resources, compare the Battery and Display layo
 
 | Lunch selection | Purpose and access |
 | --- | --- |
-| `lineage_gta2swifi cp2a user` | Alternate public user build. Use build-time release keys and a public-only output directory. |
-| `lineage_gta2swifi cp2a userdebug` | Public release. Uses standard LineageOS userdebug tools and policy. Runtime debugging and automatic USB debugging default off. Neither public variant trusts the development host key. |
-| `lineage_gta2swifi_lab cp2a userdebug` | Development only. Android and Recovery trust the development host key. Authenticated USB debugging starts on first boot and after a wipe. The ZIP uses the Android test certificate. |
+| `lineage_gta2swifi cp2a user` | Alternate public variant. Use build-time release keys and a public-only output directory. |
+| `lineage_gta2swifi cp2a userdebug` | Public release with standard userdebug tools and policy. Runtime and automatic USB debugging default off. |
+| `lineage_gta2swifi_lab cp2a userdebug` | Development only. Android and Recovery trust the development host key. Authenticated USB debugging starts at first boot and after a wipe. Android test certificate for the ZIP. |
 
 All three products use Samsung’s hardware key and PIN services. Keep the development host authorization out of both public variants.
 
 ## Build a development update
 
-From the Android root, reserve `out` for development. Keep the matching ZIP and Recovery from your last working build for rollback. Put the authorized host’s **public** debugging key in the ignored file `device/samsung/gta2swifi/lab-adb.pub`. Keep the private key on the host.
+From the Android root, reserve `out` for development. Save the last working ZIP and matching Recovery for rollback. Put only the authorized host’s public key in `device/samsung/gta2swifi/lab-adb.pub` (git-ignored). Keep the private key on the host.
 
-The R8 optimizer can discard `registerUsageCallback` when it sees two definitions of the same Connectivity interface. Android cannot start without that method. Run the Soong rule for the service on **one CPU**, then build the rest in parallel. Ninja’s `-j1` alone lets the optimizer use several workers. Use CPU 0 if available, or substitute another single CPU.
+Compile `service-connectivity.jar` on one CPU, then build the rest in parallel. R8 can drop the boot-critical `registerUsageCallback` with duplicate Connectivity interfaces. `-j1` alone does not constrain R8. Substitute another single CPU if CPU 0 is unavailable.
 
-For an output with this fault, stop the build and move the generated `android_common_apex31` service directory aside. For a routine rebuild, move only the cached JAR. The checker includes the reference digest for these source revisions.
+For an affected output, stop the build and move the generated `android_common_apex31` service directory aside. For a routine rebuild, move only the cached JAR.
 
 ```bash
 cd "$tree"
@@ -74,7 +78,7 @@ ota="$product/lineage_gta2swifi_lab-ota.zip"
 test -s "$ota" && test -s "$product/recovery.img"
 ```
 
-Before installation, verify the ZIP signature and the `gta2swifi` target. Check that the metadata omits `ota-wipe=yes` and the updater writes only SYSTEM and BOOT. The checker reconstructs SYSTEM from the signed ZIP and inspects the tethering APEX. Require a public, concrete `NetworkStatsService.registerUsageCallback` with code and the descriptor from `INetworkStatsService`. For this compiler revision, compare the regenerated service DEX with the reference compiled without the duplicate original-name header. Keep the matching BOOT, SYSTEM, and Wi-Fi module together.
+Before installation, verify the ZIP signature and target `gta2swifi`. Require no `ota-wipe=yes` and writes only to SYSTEM and BOOT. Check the tethering APEX in the reconstructed signed SYSTEM for a public, concrete `NetworkStatsService.registerUsageCallback` with code and the `INetworkStatsService` descriptor. For this compiler revision, match the service DEX to the reference built without the duplicate original-name header. Keep BOOT, SYSTEM and the matching Wi-Fi module together.
 
 ```bash
 unzip -p "$ota" META-INF/com/android/metadata
@@ -86,9 +90,9 @@ python3 "$hub/tools/check-connectivity.py" --ota "$ota" --out "$OUT_DIR"
 
 ## Sign the public build
 
-Use a separate output directory for public builds. Sign the custom Samsung BOOT and Recovery images at build time. Configure the project keys through LineageOS’s private `keys.mk`. Keep the key directory outside the repositories, mount it read-only during the build, and never commit it. [LineageOS build signing](https://wiki.lineageos.org/signing_builds)
+Sign the custom Samsung BOOT and Recovery images at build time with LineageOS’s private `keys.mk`. Keep keys outside the repositories and never commit them. [LineageOS build signing](https://wiki.lineageos.org/signing_builds)
 
-In a separate checkout, mount your prepared signing directory read-only at `vendor/lineage-priv/keys` in a private build environment. Run these commands from the Android root. Use CPU 0 if available, or substitute another single CPU. Verify the signed files in the same environment.
+Use a separate checkout and output directory in a private build environment. Mount the prepared signing directory read-only at `vendor/lineage-priv/keys`. Build from the Android root and verify there. Substitute another single CPU if CPU 0 is unavailable.
 
 ```bash
 set -eo pipefail
@@ -118,15 +122,17 @@ openssl dgst -sha256 -keyform DER -sign "$cert.pk8" -out recovery.img.sig "$ANDR
 openssl dgst -sha256 -verify <(openssl x509 -in "$cert.x509.pem" -pubkey -noout) -signature recovery.img.sig "$ANDROID_PRODUCT_OUT/recovery.img"
 ```
 
-Inspect the ZIP, Recovery, and embedded Recovery update. Check their signing identities, enforcing policies, USB defaults, and the Connectivity method. Verify that neither image trusts the development host. Expected upstream files include the tethering module’s `test.o`, the Bluetooth scenario JSON, and diagnostic tools.
+Inspect the ZIP, Recovery and embedded Recovery update for signing identities, enforcing policies, USB defaults and the Connectivity method. Neither image may trust the development host. Expect upstream `test.o` in the tethering module, Bluetooth scenario JSON and diagnostic tools.
 
-In the public release, Android and Recovery set `ro.debuggable=0`, `ro.secure=1`, and `ro.adb.secure=1`. On fresh data, Android starts with USB debugging off. Recovery starts authenticated adb on the unlocked tablet. Both images include upstream userdebug policy exceptions for `su`, `backuptool`, `pdt_app`, `qti-testscripts`, and `vendor-qti-testscripts`. Recovery also marks its own process domain permissive. Record the compiled domain list separately from the kernel’s global enforcing state.
+Public Android and Recovery set `ro.debuggable=0`, `ro.secure=1` and `ro.adb.secure=1`. Fresh Android data defaults to USB debugging off. Recovery starts authenticated adb on the unlocked tablet. Both images carry upstream userdebug policy exceptions for `su`, `backuptool`, `pdt_app`, `qti-testscripts` and `vendor-qti-testscripts`. Recovery’s own domain is permissive. Record compiled domains separately from global kernel enforcement.
 
 ## Install a development update
 
-Use this procedure only for an authorized update between compatible development builds with the same key provider. Switching from software keys to hardware keys requires a backup, a Recovery data wipe, and fresh enrollment. Follow the [installation guide](../INSTALL.md). Use a known-good Recovery that trusts the ZIP. With automatic Recovery updates on, Android replaces a different Recovery with the payload on SYSTEM at first boot. Record the preference and the Recovery that ran. A full update with the preference off remains untested.
+Use only for authorized updates between compatible development builds with the same key provider. To switch from software to hardware keys, back up, wipe data in Recovery and enroll again. [Installation guide](../INSTALL.md)
 
-From the Android tree, use the `ota` set above. Connect only your development tablet by USB. Unlock it and approve the USB debugging prompt if it appears. Before entering Recovery, use Platform-Tools to read the serial and check the device, board, bootloader, and build. Stop if any check fails.
+Use known-good Recovery that trusts the ZIP. Record the Recovery that runs and the automatic Recovery update preference. When enabled, Android replaces a differing Recovery with the SYSTEM payload at first boot. A full update with the preference off is untested.
+
+From the Android tree, use `ota` from the build. Connect only the development tablet by USB. Unlock it and approve USB debugging if prompted. Before Recovery, read the serial and verify device, board, bootloader and build with Platform-Tools. Stop on any failed check.
 
 ```bash
 set -euo pipefail
@@ -147,7 +153,7 @@ want=$(unzip -p "$ota" META-INF/com/android/metadata | sed -n 's/^post-build-inc
 test "$want" -gt "$(prop ro.build.date.utc)"
 ```
 
-In the same shell, sideload the ZIP and check Recovery’s verification and installation results.
+In the same shell, sideload the ZIP and check both Recovery results.
 
 ```bash
 a reboot sideload
@@ -174,11 +180,11 @@ If any check fails, keep the log and stay in Recovery. After all checks pass, re
 a reboot
 ```
 
-Preserve DATA and HIDDEN during an update. Never write EFS, modem or bootloader partitions during port installation. After Home appears, check `prop sys.boot_completed` (1), `prop ro.boot.boot_recovery` (0) and `prop ro.build.version.incremental` (the value in `want`). Unlock the existing user and open a previously saved file.
+Preserve DATA and HIDDEN on updates. Never write EFS, modem or bootloader partitions during port installation. At Home check `prop sys.boot_completed` (1), `prop ro.boot.boot_recovery` (0) and `prop ro.build.version.incremental` (`want`). Unlock the existing user and open a previously saved file.
 
 ## Test a build
 
-From the hub root, list the checks and select groups for your development tablet. The checker requires a userdebug target. The last line contains JSON. Exit status 0 means all selected observations passed, 1 means a measured failure, and 2 means evidence is missing.
+Run `tools/hwcheck.py` from the hub root against development userdebug. List checks and select groups. Read JSON on the last line. Exit status 0 means all selected observations passed, 1 a measured failure and 2 missing evidence.
 
 ```bash
 python3 tools/hwcheck.py --list
@@ -187,15 +193,15 @@ python3 tools/hwcheck.py --serial "$ANDROID_SERIAL" --only wifi.connectivity,rad
 python3 tools/hwcheck.py --serial "$ANDROID_SERIAL" --only camera.inventory,video.components,video.decode
 ```
 
-Check SELinux while the kernel log includes startup. Check for denials after using both cameras and transferring files over Wi-Fi. With one-time network approval for wireless debugging, switching USB to file transfer can prompt for permission again. Recheck the listener after the network prompt is approved. Leave authenticated USB debugging on and preserve saved Wi-Fi networks.
+Check SELinux while startup is still in the kernel log, then check for denials after using both cameras and transferring files over Wi-Fi. With one-time network approval for wireless debugging, switching to file transfer may prompt again. Approve the network prompt and recheck the listener. Keep authenticated USB debugging on and preserve saved networks.
 
-Open Camera, take a photo, wait for the thumbnail, then open Gallery and return. Repeat for both lenses and orientations. For USB transfer use the host file manager or the tablet’s **Download** folder. Write 1 MiB, compare the returned bytes and delete it. USB enumeration alone cannot establish a successful copy. For sleep, leave Wi-Fi connected and disconnect USB data. For scrolling, use the same All apps screen, 20 swipes and frame counter across runs.
+For scrolling comparisons, use the same All apps screen, 20 swipes and frame counter across runs.
 
-Use the [checks that need a person](#checks-that-need-equipment-or-a-person) below when a check cannot be automated. Delete only test files and apps. Restore the original settings, volume, network, USB mode, and Home screen. Record the source revisions, build, result, evidence, missing checks, and blockers.
+After testing, delete only test files and apps. Restore the original settings, volume, network, USB mode and Home screen. Use the [hands-on checks](#record-each-hands-on-check) when automation cannot establish a result.
 
 ### Record each hands-on check
 
-Use an unlocked 16 GB SM-T380, board revision 05, with CUD3 firmware. Record the build, boot ID, starting settings, and test object. Describe what you saw or heard and mark each result pass, fail, or pending. Restore the settings and remove test files when finished. Compare your results with the [hardware reference](HARDWARE.md).
+Use an unlocked 16 GB SM-T380 rev05 with CUD3. Record source revisions, build, boot ID, starting settings and test object. For each check, describe what you see or hear, record evidence and mark pass, fail or pending. List missing checks and blockers. Compare with the [hardware reference](HARDWARE.md).
 
 ### Checks that need equipment or a person
 
@@ -205,20 +211,20 @@ Use an unlocked 16 GB SM-T380, board revision 05, with CUD3 firmware. Record the
 - [ ] **Overnight battery loss.** With Wireless debugging off, record the time and charge level. Unplug USB, leave saved Wi-Fi on, and turn the screen off. In the morning, record the time, charge level, and any restarts.
 - [ ] **Charging.** Check whether charging resumes when the battery falls to the limit on the release. Observe charging on a 5 V wall adapter and the charging screen with the tablet powered off. Record battery runtime and learned capacity separately if measured.
 - [ ] **Protected video.** Try playback with a commercial service if available. The Widevine L3 test clip covers only test content.
-- [ ] **Install and stock restore.** The Windows 11 install from Samsung Android and the Debian Heimdall restore have hardware results on one previously unlocked XAR tablet. Back up the tablet and follow the [install guide](../INSTALL.md). Record the starting software, host, Recovery title, format and sideload results, first boot, and any stop. For a supported same-key update, check data retention separately. For an authorized stock restore, check Samsung setup, build, Recovery, Wi-Fi, and USB.
-- [ ] **USB drive.** The physical exFAT file test used a different USB kernel. Reconnect and raw-read checks used another drive. On release software, plug in a known exFAT drive, open a file, and eject the drive. Reconnect the computer and check charging, file transfer, and authorized adb. Android detects the tested HFS+ drive but cannot open its files.
+- [ ] **Install and stock restore.** Back up and follow the [install guide](../INSTALL.md). Record starting software, host, Recovery title, format and sideload results, first boot and stops. For supported same-key updates check data retention. For authorized stock restores check Samsung setup, build, Recovery, Wi-Fi and USB.
+- [ ] **USB drive.** On release software, connect a known exFAT drive, open a file and eject it. Reconnect the computer and check charging, file transfer and authorized adb. Physical exFAT file access on the release driver is unverified. Android detects the tested HFS+ drive but cannot open its files.
 
 ### Checks to repeat for each build
 
 - [ ] **Display and input.** Adjust brightness, drag into each corner, and scroll. Press Power, Home, Back, Recents, and both volume keys. Rotate and return to portrait. Look for the full Calculator answer and the two-row Home clock on a fresh layout. Check the Updater security label in portrait for wrapping.
-- [ ] **Camera and playback.** With each lens, take a photo, wait for the thumbnail, open Gallery, and return to Camera. Repeat in landscape. Play a 1080p AVC clip and a 720p HEVC clip. Seek, pause, and press Home in a player that supports picture-in-picture.
-- [ ] **USB file copy.** Select **File transfer**. From the desktop, copy a 1 MiB test file into **Download**, read it back, compare the bytes, and delete it. A host tool must use the folder handle from that session. Restore the previous USB mode and confirm authenticated debugging.
+- [ ] **Camera and playback.** Open Camera, take a photo, wait for the thumbnail, open Gallery and return to Camera. Repeat for both lenses in portrait and landscape. Play 1080p AVC and 720p HEVC clips. Seek, pause and press Home in a picture-in-picture player.
+- [ ] **USB file copy.** Select **File transfer**. In the host file manager copy a 1 MiB test file to the tablet’s **Download** folder, read it back, compare bytes and delete it. Enumeration alone does not verify a copy. Host tools must use the current session’s folder handle. Restore the previous USB mode and confirm authenticated debugging.
 - [ ] **Sleep, Wi-Fi, and memory.** Record the boot ID and suspend success count. Leave saved Wi-Fi on, disconnect USB data, and turn the screen off. After 60 seconds, wake the tablet, reconnect, and compare the counters and boot ID. Open a web page, switch between apps, and record stalls.
 - [ ] **Recovery and data.** During an authorized update, record the Recovery version, signature verification, and installation status. Require status 0. Reboot, unlock, and open an existing file. Record the Recovery update preference. With it on, check the replacement Recovery after Android’s first boot. For a same-provider update, unlock with the existing PIN and check the original files and protected app key.
 
 ### Options for the automatic checks
 
-The checker needs Python 3.8 or later and Android Platform-Tools on Linux or macOS, and it targets development userdebug builds. Some check groups need preparation:
+Use Python 3.8 or later and Android Platform-Tools on Linux or macOS with a development userdebug target.
 
 | Check | What you need |
 | --- | --- |
@@ -230,7 +236,7 @@ The checker needs Python 3.8 or later and Android Platform-Tools on Linux or mac
 
 ## Verify the source checkout
 
-From the Android root, compare each checkout with the release manifest. Git LFS supplies the four WebView APKs. Verify the vendor hashes again after extraction and check the signed ZIP metadata for the target, timestamp, SDK and patch level.
+From the Android root, compare each checkout with the release manifest. Git LFS supplies the four WebView APKs. After extraction, recheck vendor hashes. Verify the target, timestamp, SDK and patch level in the signed ZIP metadata.
 
 ```bash
 repo forall -e -c 'test "$(git rev-parse HEAD)" = "$REPO_RREV" && git diff --quiet HEAD --'
