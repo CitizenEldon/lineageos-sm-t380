@@ -22,18 +22,17 @@ WINDOWS_COMMAND = "powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File
 powershell = False
 
 # GitHub release containing the four pinned assets.
-RELEASE_TAG = "24.0-20261127"
+RELEASE_TAG = "24.0-20261208"
 BASE = "https://github.com/CitizenEldon/lineageos-sm-t380/releases/download/" + RELEASE_TAG
-BUILD = "1795815178"
-OWNER_TRIAL_BUILD = "1795795570"
-RECOVERY_TITLE = "Version 24.0 (20261127)\nProduct name - gta2swifi"
-ZIP = "lineage-24.0-20261127-UNOFFICIAL-gta2swifi.zip"
+BUILD = "1796736965"
+RECOVERY_TITLE = "Version 24.0 (20261208)\nProduct name - gta2swifi"
+ZIP = "lineage-24.0-20261208-UNOFFICIAL-gta2swifi.zip"
 # Kernel source for the pinned images: 267b841d277ae5d4869cc198aefec2abc630592c
 # Remote filename, exact byte count and SHA-256 of each release asset.
 ASSETS = {
-    "recovery.img": ("recovery.img", 31_029_264, "d550ba8e6e948ec7968c8db67aede30d39af14d7b00994124551ceb3787aa153"),
-    "rom.zip": (ZIP, 1_047_707_932, "c548d85b95cb8e347512f70856f78f8f478d4b19077f38a5df4190975c3d6549"),
-    "recovery.img.sig": ("recovery.img.sig", 256, "3c0cf3b83603d0b296b820b67471072acb33871a895aa05479b223793f254133"),
+    "recovery.img": ("recovery.img", 31_029_264, "30ed167568057ce59b510c91f4e52b44b328e97b5ddcfb60a2d9ae7b269ee4e9"),
+    "rom.zip": (ZIP, 1_049_431_719, "59f054b15b2e6f5a555311d74afee989b36e0378081d67d2030d373ef43e7d6e"),
+    "recovery.img.sig": ("recovery.img.sig", 256, "c0fcd85d652ccfc4850a341aeb3c2565de7c9789bf92ca4961b362fb8925bb43"),
     "releasekey.x509.pem": ("releasekey.x509.pem", 1_265, "cc3f579199ec05a9937656832c4a975c5dfbfb55012b606232ec9a188e1d44d9"),
 }
 # SHA-256 of the DER certificate and the complete XAR stock factory PIT, respectively.
@@ -53,7 +52,7 @@ prompts = {
     "locks": ("DOWNLOAD", "Leave only this tablet connected on the original USB port. Power off. Hold Volume Down + Home + Power, then press Volume Up at the warning. Confirm Product Name SM-T380 and that custom images are allowed. Stop for FRP LOCK ON, OEM LOCK ON, KG/RMM Prenormal or Locked, or unreadable status. Hold Power + Volume Down to exit on a mismatch."),
     "driver": ("DRIVER", "For a rehearsal, leave Zadig closed. For a real install, open Zadig from zadig.akeo.ie. Choose Options > List All Devices. If the physical device is hidden, clear Options > Ignore Hubs or Composite Parents. Select only the physical Download Mode device with USB ID 04E8:685D and no MI interface number. Stop if the entry is missing or ambiguous. Select WinUSB and Install Driver or Replace Driver. Approve the driver prompt and wait for success. Close Zadig and leave the tablet on its original port in Download Mode. Confirm in your regular owner terminal."),
     "flash-started": ("RETRY", "The Recovery transfer is uncertain. Do not start Samsung Android. If matching LineageOS Recovery already opens, answer RECOVERY after comparing its title. For one retry, re-enter a fresh Download Mode session, verify the model and locks again, then confirm RETRY."),
-    "recovery": ("RECOVERY", "Hold Power + Home + Volume Down for about seven seconds. When the screen goes black, keep Power and Home held and switch immediately from Volume Down to Volume Up. Release all three when LineageOS Recovery appears (about ten seconds), then compare the full title. If the Download Mode warning appears, press Volume Up once to enter Download Mode. Nothing is written there during this step. Repeat the whole button sequence. Do not press Volume Down at the warning. It restarts the installed system. If Samsung Android or LineageOS starts, it writes its own Recovery back. Answer SAMSUNG for one retry. The installer checks Download Mode and writes Recovery again."),
+    "recovery": ("RECOVERY", "Hold Power + Home + Volume Down for about seven seconds. When the screen goes black, keep Power and Home held and switch immediately from Volume Down to Volume Up. Release all three when LineageOS Recovery appears (about ten seconds), then compare the full title. If the Download Mode warning appears, press Volume Up once to enter Download Mode. Nothing is written there during this step. Repeat the whole button sequence. Do not press Volume Down at the warning. It restarts the installed system. If Samsung Android starts, assume it replaced Recovery and answer SAMSUNG for one retry. The installer checks Download Mode and writes Recovery again."),
     "format": ("FORMATTED", "Confirm the external backup. In matching Recovery use Volume and Power to select Factory reset > Format data/factory reset > Format data. Wait for the successful format message and return to the main menu. Stop on any mount or format error."),
     "format-started": ("FORMATTED", "A format instruction was already shown. Do not repeat it. Confirm only if Recovery displayed successful format for this installation. If its result is unknown, stop and use Install the system in docs/INSTALL.md."),
     "apply": ("SIDELOAD", "On the same tablet select Apply update > Apply from ADB. Confirm when Recovery asks for a package. If it asks Install anyway?, choose No and reply STOP."),
@@ -206,7 +205,7 @@ def usb_serial(mode):
         if mode == "sideload" and os.name == "nt":
             stop("Stay in Recovery, select Apply update > Apply from ADB, and connect only the original tablet on its original port. "
                  "Run adb devices in PowerShell. If the list is empty, use Device Manager to bind the Google USB Driver "
-                 "to the Recovery adb interface (18D1:D001). See Windows agent setup in docs/INSTALL.md. "
+                 "to the Recovery adb interface (18D1:D001). See Check adb on Windows in docs/INSTALL.md. "
                  "Continue at the saved checkpoint only when the original serial appears once with status sideload.")
         stop("Connect only the same tablet by USB in " + mode + " mode. Check the cable and the tablet screen.")
     serial = rows[0][0]
@@ -218,14 +217,8 @@ def identify():
     serial = usb_serial("device")
     checks = [
         ("ro.product.model", "SM-T380"), ("ro.boot.revision", "5"),
-        ("ro.bootloader", "T380DXS4CUD3"),
+        ("ro.bootloader", "T380DXS4CUD3"), ("ro.build.version.release", "9"),
     ]
-    lab = state.get("from_current_lab", False)
-    if lab:
-        checks.extend([("ro.build.flavor", "lineage_gta2swifi_lab-userdebug"),
-                       ("ro.build.version.incremental", OWNER_TRIAL_BUILD)])
-    else:
-        checks.append(("ro.build.version.release", "9"))
     for prop, expected in checks:
         if sim:
             value = "SM-T385" if sim == "wrong-device" and prop == "ro.product.model" else expected
@@ -236,7 +229,7 @@ def identify():
             display = ascii(value)[:100]
             halt("{} reported {}, expected {}. Check the required starting software and the SM-T380 rev05 identity. See docs/INSTALL.md.".format(prop, display, expected))
     if not sim:
-        device = usb_device(0x18d1 if lab else 0x04e8)
+        device = usb_device(0x04e8)
         if not matches_serial(device, serial):
             stop("USB serial and Android identity differ. Check the cable and original USB port.")
         if "port" in state and device["port"] != state["port"]:
@@ -370,9 +363,6 @@ def sideload():
 
 def screen_message(phase):
     msg = prompts[phase][1]
-    if phase == "accounts" and state.get("from_current_lab"):
-        msg = ("Remove any accounts in LineageOS Settings. Confirm that the bootloader is already unlocked. "
-               "Stop if you cannot confirm it. The next checkpoint checks the Download Mode lock status.")
     if phase in ("recovery", "flash-started"):
         msg += " Expected title: " + ("Version 24.0 (simulation)." if sim else "\n" + RECOVERY_TITLE)
     return msg
@@ -524,7 +514,6 @@ def lock(path, status=False):
 def install():
     global sim, folder, state, powershell
     parser = argparse.ArgumentParser(allow_abbrev=False)
-    parser.add_argument("--from-current-lab", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument("--powershell", action="store_true", help=argparse.SUPPRESS)
     action = parser.add_mutually_exclusive_group()
     action.add_argument("--simulate", choices=SIMULATIONS)
@@ -534,9 +523,6 @@ def install():
     action.add_argument("--human", action="store_true")
     action.add_argument("--reset", action="store_true")
     args = parser.parse_args()
-    if args.from_current_lab and not (args.real and os.name == "nt" and
-                                      os.environ.get("T380_OWNER_INSTALL") == OWNER_TRIAL_BUILD):
-        stop("The owner trial requires both explicit authorizations on native Windows.")
     powershell = args.powershell or os.name == "nt"
     if Path.cwd() != ROOT:
         stop("Run in the root of the installer checkout.")
@@ -595,10 +581,6 @@ def install():
         return
     file = folder / "state.json"
     state = {"phase": "new", "release": release, "checkout": str(ROOT) if not sim else "simulation"}
-    if args.from_current_lab:
-        if file.exists():
-            stop("Select the owner trial only when starting a fresh real session.")
-        state["from_current_lab"] = True
     if file.exists():
         saved = json.loads(file.read_text())
         if "digest" not in saved or saved["digest"] != state_digest(saved["state"]):
@@ -607,8 +589,6 @@ def install():
             stop("A real session belongs to a different checkout or release. Return to its original checkout.")
         state = saved["state"]
     phase = state["phase"]
-    if state.get("from_current_lab"):
-        print("OWNER TRIAL: Samsung stock identity check skipped for this session. All later steps are real.", flush=True)
     if phase not in ("new", "stock", "consent", "stopped") and state.get("consented") is not True:
         stop("Missing consent record. Preserve the state and consult the manual.")
     if args.reset:
@@ -637,12 +617,7 @@ def install():
         if (sim and args.simulate) or (not sim and reply == "VERIFY"):
             verify()
             step(1, "Release hashes, certificate fingerprint and detached Recovery signature verified.")
-            if state.get("from_current_lab"):
-                state["serial"] = identify()
-                save("consent")
-                step(2, "Checked the starting lab build, hardware, USB connection and battery.")
-            else:
-                save("stock")
+            save("stock")
         elif reply == "STOP":
             halt("Person declined. End this installation.")
         elif reply is not None:

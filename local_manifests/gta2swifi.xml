@@ -1,12 +1,11 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <manifest>
-  <project remote="github" name="LineageOS/android_hardware_sony_timekeep"
-           path="hardware/sony/timekeep" revision="refs/heads/lineage-24.0" />
-  <project remote="github" name="CitizenEldon/android_device_samsung_gta2swifi"
-           path="device/samsung/gta2swifi" revision="refs/heads/lineage-24.0" />
-  <project remote="github" name="CitizenEldon/android_kernel_samsung_msm8937"
-           path="kernel/samsung/msm8937" revision="refs/heads/lineage-24.0" />
-  <!-- Omit this project when generating vendor files from a local dump. -->
-  <project remote="github" name="CitizenEldon/proprietary_vendor_samsung_gta2swifi"
-           path="vendor/samsung/gta2swifi" revision="refs/heads/lineage-24.0" />
+  <remove-project name="LineageOS/android_packages_apps_Launcher3" />
+  <remove-project name="LineageOS/android_packages_apps_Jelly" />
+  <project name="LineageOS/android_hardware_sony_timekeep" path="hardware/sony/timekeep" remote="github" revision="f6b29148a02ca400c65b9d32825ae75dc277462d" upstream="refs/heads/lineage-24.0" />
+  <project name="CitizenEldon/android_device_samsung_gta2swifi" path="device/samsung/gta2swifi" remote="github" revision="092c0e8bc388425b16400fb398b5818009a55179" upstream="refs/heads/lineage-24.0" />
+  <project name="CitizenEldon/android_kernel_samsung_msm8937" path="kernel/samsung/msm8937" remote="github" revision="267b841d277ae5d4869cc198aefec2abc630592c" upstream="refs/heads/lineage-24.0" />
+  <project name="CitizenEldon/proprietary_vendor_samsung_gta2swifi" path="vendor/samsung/gta2swifi" remote="github" revision="1bcbbdd6d9b9d1ce3bb6327c0c13637e57cb0dec" upstream="refs/heads/lineage-24.0" />
+  <project name="CitizenEldon/android_packages_apps_Launcher3" path="packages/apps/Launcher3" remote="github" revision="65c8beedadf02a677d79e501bea7da631069e9f5" upstream="refs/heads/lineage-24.0" />
+  <project name="CitizenEldon/android_packages_apps_Jelly" path="packages/apps/Jelly" remote="github" revision="950746280ab39da7b622c6461d808d33aee7798f" upstream="refs/heads/lineage-24.0" />
 </manifest>

@@ -8,40 +8,40 @@
     "sha256": "944c6e6bf1ef54d8a2c8090b9b154d2f5fa5fea8c4a289b78bdf06653172bd00"
   },
   "AGENTS.md": {
-    "bytes": 920,
-    "sha256": "2cf3f935772a8b164e4f003352b6fd43d5185783dbfad4c5ae42ee18d2bb6b69"
+    "bytes": 1029,
+    "sha256": "152ee3febf72ae9b6f71954bab5a41b94defa9259ab4c35106f72c4eb23eed34"
   },
   "LICENSE": {
     "bytes": 593,
     "sha256": "cd0eeff7d97152283dc199f7be083fdd2e738bb47024da244b4c036f9b759cb5"
   },
   "README.md": {
-    "bytes": 3505,
-    "sha256": "7054e890c4502345348ee8f513afa82cb2e465e487d9af5c2a52e53d2a0792f8"
+    "bytes": 3694,
+    "sha256": "db8efa8b84a0c4d8dc21000cf4cd6a3d2512b6b01092ed4a5029335dce059a08"
   },
   "docs/AGENT-INSTALL.md": {
-    "bytes": 6119,
-    "sha256": "2ec712ce6dbe5a7a9e0a50f76748254fd7fb566570c4bcc9f278f71efa6c535b"
+    "bytes": 6260,
+    "sha256": "785dc228fc61ba78a825ce715ad33c28762b2dea9f635a288f1997210586997e"
   },
   "docs/INSTALL.md": {
-    "bytes": 47705,
-    "sha256": "0051f781e44a5a24f4235221926a21588ecd543b6b42040ebd639ee3ae079d50"
+    "bytes": 49427,
+    "sha256": "e8d729fc2ca1e19f755bdd30d00546f89dff02ae921416e509faa62c7c12149b"
   },
   "docs/RELEASE-NOTES.md": {
-    "bytes": 16397,
-    "sha256": "8ee308d0bca29b04daa50c50688d320a237d8b6eaf76b383900b593594ef9737"
+    "bytes": 6556,
+    "sha256": "2121ab59b4f392ce8a7ae81ecdbcdf3997842d463eb68bfbda4e8d5203c26a91"
   },
   "docs/RETURN-TO-STOCK.md": {
-    "bytes": 9798,
-    "sha256": "0d8c1344c853864acb5e45379b42081cd0deb1439de09d41550987b9f3119009"
+    "bytes": 9770,
+    "sha256": "e5cdc30414e077fc156f0f6849b99d9c24d5b199cac3f6b64fa4d9f2ef7802e6"
   },
   "docs/dev/BUILD.md": {
-    "bytes": 20438,
-    "sha256": "007e95d6b4a09e21ccd49515b53c5f617d07205f8251e985e0d26834c247a841"
+    "bytes": 19853,
+    "sha256": "30ecaf70e82c35664d9b282e7c6c8c094b364cf4bde35a0747adcecb590cc90e"
   },
   "docs/dev/HARDWARE.md": {
-    "bytes": 8600,
-    "sha256": "52356cf44448c3f636838e91f353dda8345cd329731d060a3bb075153ba8b8b6"
+    "bytes": 9121,
+    "sha256": "1df683b309b5b0bfd74b559062c8ac297c9e2b9eb1bf8bf437ba7482649145c9"
   },
   "licenses/Apache-2.0.txt": {
     "bytes": 11358,
@@ -60,12 +60,24 @@
     "sha256": "be904cd28cb292b80cdb6cf412ab0d9159d431671e987ad433c1f62e0988a9bc"
   },
   "local_manifests/gta2swifi.xml": {
-    "bytes": 776,
-    "sha256": "b866508bba0be491fe3a2925189d74194e2eec4bbface238bb016c337553bebd"
+    "bytes": 1391,
+    "sha256": "94a047412c00381e33769302f18493cd764de878e4197631797ea27615f3ada0"
+  },
+  "local_manifests/optimizer-inputs.list": {
+    "bytes": 10310,
+    "sha256": "b65a09173b5a8517c9c176dbe8825584e8d5d0a3ec02ddb75b3f42268cdb37be"
+  },
+  "local_manifests/release.xml": {
+    "bytes": 306792,
+    "sha256": "3025b3fd8842f5c171be4bd32dc77b0a41f13e58ad47990e22e499214e8143ee"
+  },
+  "local_manifests/vendor-payloads.sha256": {
+    "bytes": 36012,
+    "sha256": "d400e19bbfee4e0a3af8e24430ee984cded6dc179e65f4dbabffd5fe3107667f"
   },
   "tools/agent_installer.py": {
-    "bytes": 37173,
-    "sha256": "9750275334b69f2f6c2bec985c7724c8fc1509a9fbed730d54012732fd851e4a"
+    "bytes": 35648,
+    "sha256": "8aa5e0bb2cd6513786bee5b133ee67b0a38214e37beb756734ffb92b2507e999"
   },
   "tools/check-connectivity.py": {
     "bytes": 6300,
@@ -83,12 +95,12 @@
     "bytes": 478,
     "sha256": "4358595c07a328bcddc7a5a27c01c3427af3c0bdd75b1f42c81c8b653545bffe"
   },
-  "tools/source-identity.py": {
-    "bytes": 8439,
-    "sha256": "381d8e604b475f55528e08ce4b8124e4d452a90c97f4cafa3db27b8e8725bdda"
-  },
   "tools/windows-usb.ps1": {
     "bytes": 2414,
     "sha256": "c0fed8904c285ee9f5f4cc27b7d60091352fab335c77e34137450c97b9f3769b"
+  },
+  "updates/gta2swifi.json": {
+    "bytes": 610,
+    "sha256": "1d53fcd331b57092105bf0f209ffe4b82de677a4dd7b5f0037b86b978d7a19b1"
   }
 }

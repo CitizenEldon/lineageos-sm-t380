@@ -1,0 +1,18 @@
+[
+  {
+    "datetime": 1796736965,
+    "files": [
+      {
+        "filename": "lineage-24.0-20261208-UNOFFICIAL-gta2swifi.zip",
+        "os_patch_level": "2026-12-01",
+        "os_sdk_level": 37,
+        "ota_property_files": "metadata:69:344,metadata.pb:481:229                 ",
+        "sha256": "59f054b15b2e6f5a555311d74afee989b36e0378081d67d2030d373ef43e7d6e",
+        "size": 1049431719,
+        "url": "https://github.com/CitizenEldon/lineageos-sm-t380/releases/download/24.0-20261208/lineage-24.0-20261208-UNOFFICIAL-gta2swifi.zip"
+      }
+    ],
+    "type": "UNOFFICIAL",
+    "version": "24.0"
+  }
+]

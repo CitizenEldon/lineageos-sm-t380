@@ -10,28 +10,30 @@ It is **not** for the LTE model SM-T385. Tablets from sales regions other than t
 
 ## Before you decide
 
-- Installing **erases everything** on the tablet.
+- A first install **erases everything** on the tablet.
 - It **permanently sets Samsung’s Knox warranty flag**, a marker that records that non-Samsung software was installed.
 - The bootloader stays unlocked, so someone who holds the tablet can tamper with it more easily.
 - Some banking, work and streaming apps may refuse to run.
 - Google apps are not included.
 
-Everyday hardware works: screen, Wi-Fi, Bluetooth, GPS, cameras, sound, microSD, charging and sleep. The [release notes](docs/RELEASE-NOTES.md) list every result, limit and untested point.
+Everyday hardware works: screen, Wi-Fi, Bluetooth, GPS, cameras, sound, microSD, charging and sleep. The [release notes](docs/RELEASE-NOTES.md) list what works, the known issues and what is untested.
 
 ## Install
 
+Already running 24.0-20261127? [Update through Settings](docs/INSTALL.md#update-lineageos) without erasing the tablet.
+
 Follow the **[install guide](docs/INSTALL.md)**. It assumes no experience with tablets, but you type commands on a computer, and recovering from a failed install means working in a terminal. The guide says so before you start.
 
-The tested way uses an AI agent on a Windows 11 computer. You give the agent one instruction. An installer then checks the files and the tablet, and you press the tablet’s buttons and confirm each stage. The guide contains the instruction. You can rehearse the install without a tablet first.
+The first-install guide uses an AI agent on Windows 11. You give the agent one instruction. An installer then checks the files and the tablet, and you press the tablet’s buttons and confirm each stage. The guide contains the instruction. You can rehearse the install without a tablet first.
 
-- [Release files and verification values](https://github.com/CitizenEldon/lineageos-sm-t380/releases/tag/24.0-20261127)
+- [Release files and verification values](https://github.com/CitizenEldon/lineageos-sm-t380/releases/tag/24.0-20261208)
 - [Return to Samsung software](docs/RETURN-TO-STOCK.md)
 
 To report a problem, [open an issue](https://github.com/CitizenEldon/lineageos-sm-t380/issues) and include the release name and what the tablet showed.
 
 ## Build from source
 
-The [local manifest](local_manifests/gta2swifi.xml) names the three source repositories: device, kernel and vendor. The [build guide](docs/dev/BUILD.md) covers building, signing and testing, and the [hardware reference](docs/dev/HARDWARE.md) describes the tablet’s parts and drivers. [AGENTS.md](AGENTS.md) holds the rules for AI agents that change the port.
+The [local manifest](local_manifests/gta2swifi.xml) names the device, kernel and vendor repositories and the two LineageOS apps this project changes, Launcher3 and Jelly. The [build guide](docs/dev/BUILD.md) covers building, signing and testing, and the [hardware reference](docs/dev/HARDWARE.md) describes the tablet’s parts and drivers. [AGENTS.md](AGENTS.md) holds the rules for AI agents that change the port.
 
 ## Licences
 

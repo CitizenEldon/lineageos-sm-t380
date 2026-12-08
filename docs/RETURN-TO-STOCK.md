@@ -48,7 +48,7 @@ The partition table (PIT) describes how the tablet’s storage is divided. Compa
 
 1. Enter Download Mode in one of two ways:
    - **Buttons.** Power the tablet off. Hold **Volume Down + Home + Power** until the warning screen appears, then press **Volume Up**.
-   - **adb, from LineageOS with USB debugging on.** Run `adb reboot bootloader`. Download Mode appears after about 12 seconds. (`adb reboot download` does not work on this release; it only restarts LineageOS.)
+   - **adb, from LineageOS with USB debugging on.** Run `adb reboot bootloader`. Allow about 12 seconds for Download Mode. Using `adb reboot download` can restart LineageOS instead.
 2. Check that the screen shows **PRODUCT NAME: SM-T380**.
 3. **Windows only.** Heimdall needs the WinUSB driver for the tablet in Download Mode. Follow [Change the driver with Zadig](INSTALL.md#change-the-driver-with-zadig) in the install guide.
 4. In a terminal in the folder with the six images, read the tablet’s table:

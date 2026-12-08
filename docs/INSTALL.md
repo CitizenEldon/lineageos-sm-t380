@@ -1,14 +1,16 @@
 # Install LineageOS 24.0 on the Samsung SM-T380
 
-This guide replaces Samsung Android 9 on a Galaxy Tab A 8.0 (2017) Wi-Fi with LineageOS 24.0 (Android 17). It covers release **24.0-20261127** and assumes no experience.
+This guide replaces Samsung Android 9 on a Galaxy Tab A 8.0 (2017) Wi-Fi with LineageOS 24.0 (Android 17). It covers release **24.0-20261208** and assumes no experience.
 
-> **Warning.** Installing erases everything on the tablet and permanently marks it as modified. If an install stops halfway, the tablet may not start until you repeat the install or put Samsung software back. Do the parts in order. If a screen or a result differs from what this guide says, stop and go to [If a step fails](#if-a-step-fails).
+Already running 24.0-20261127? Go straight to [Update LineageOS](#update-lineageos).
+
+> **First install.** Installing erases everything on the tablet and permanently marks it as modified. If an install stops halfway, the tablet may not start until you repeat the install or put Samsung software back. Do the parts in order. If a screen or a result differs from what this guide says, stop and go to [If a step fails](#if-a-step-fails).
 
 ## How the install works
 
 You connect the tablet to a computer with a USB cable. An installer program on the computer downloads LineageOS, checks the files and the tablet, and writes the software to the tablet. An AI agent on the computer sets up the tools and starts the installer. You press the tablet’s buttons, read its screen and confirm each stage yourself.
 
-Only this route has been tested on a tablet, and only on Windows 11. You can also [install by hand](#install-by-hand) without an agent; that route is untested.
+The complete install is tested on Windows 11 with release 24.0-20261127. You can also [install by hand](#install-by-hand); that route is untested.
 
 **Who can follow this guide.** You need no experience, but you will type commands into a terminal exactly as shown, and you need a working agent. If the install fails after the tablet is erased, getting it running again takes terminal work from the last sections of this guide. Your agent can do the computer side of that work with you, but nobody has tested that. If this is more risk than you want, do not start.
 
@@ -109,7 +111,7 @@ To paste into PowerShell, right-click in the window. A command runs when you pre
 
    It must print `False`. The installer refuses to run with administrator rights. If it prints `True`, your computer opens every PowerShell window as administrator. Close the window, then open the app **Terminal** from Start, open **Settings** from the arrow next to its tabs, select the **Windows PowerShell** profile, turn off [**Run this profile as Administrator**](https://learn.microsoft.com/en-us/windows/terminal/customize-settings/profile-general#automatically-run-as-administrator) and save. Then repeat this step. You can turn the setting back on after the install.
 2. **Check the agent.**
-   1. Install your agent and sign in to it by following its own documentation. If you have none, [OpenCode](https://opencode.ai/docs/) is one option. You will need an account, and some agents charge for use; this guide does not cover costs. Three combinations of agent and AI model have passed the rehearsal of Part 6: Claude Code with Claude Haiku 5.5, Codex with GPT-6.2 Sol, and OpenCode with DeepSeek V4.1 Flash. The [release notes](RELEASE-NOTES.md#what-was-tested) give the details. No agent has yet guided a person through a whole install on a tablet.
+   1. Install your agent and sign in to it by following its own documentation. If you have none, [OpenCode](https://opencode.ai/docs/) is one option. You will need an account, and some agents charge for use; this guide does not cover costs. No agent has yet guided a person through a whole install on a tablet.
    2. In the normal window, start the agent the way its documentation says and ask it: `Run the command "git --version" and show me the output.`
    3. The agent is ready when it runs a command and shows you what the command printed. If it says Git is missing, that is fine for now. Quit the agent.
    4. If you cannot get an agent this far, stop here. Do not start Part 7 without one.
@@ -153,7 +155,7 @@ If adb does not list the tablet, see [Check adb on Windows](#check-adb-on-window
 
 ### Linux or macOS
 
-Your agent installs the same tools with your approval, from your distribution’s packages on Linux or with Homebrew on macOS. [Its instructions](AGENT-INSTALL.md#missing-tools) name the packages. You need no drivers. Run the installer as your normal user, without `sudo`. No install from Linux or macOS has been tested on a tablet.
+Your agent installs the same tools with your approval, from your distribution’s packages on Linux or with Homebrew on macOS. [Its instructions](AGENT-INSTALL.md#missing-tools) name the packages. You need no drivers. Run the installer as your normal user, without `sudo`. A complete first install from Linux or macOS is untested.
 
 ## Part 6. Optional: rehearse without the tablet
 
@@ -176,7 +178,7 @@ Checkpoint 8 erases your data. From then until checkpoint 10 (`STATUS-0`) succee
 
 ### Start the installer
 
-1. Open the [release page](https://github.com/CitizenEldon/lineageos-sm-t380/releases/tag/24.0-20261127) in a browser and leave it open. Under **Verify before installing** it shows the **installer commit** (40 characters) and the **signing certificate fingerprint** (64 characters). If the page is missing, stop.
+1. Open the [release page](https://github.com/CitizenEldon/lineageos-sm-t380/releases/tag/24.0-20261208) in a browser and leave it open. Under **Verify before installing** it shows the **installer commit** (40 characters) and the **signing certificate fingerprint** (64 characters). If the page is missing, stop.
 2. Open a normal PowerShell window and start your agent in it.
 3. Copy the instruction below, replace both occurrences of `COMMIT` with the installer commit from the release page, and give it to the agent.
 
@@ -316,7 +318,7 @@ The tablet is on the Download Mode screen and Recovery has been written. Keep th
 4. Read the two title lines. They must say exactly:
 
    ```text
-   Version 24.0 (20261127)
+   Version 24.0 (20261208)
    Product name - gta2swifi
    ```
 
@@ -404,7 +406,7 @@ Do Parts 1 to 4 first. You need [Android Platform-Tools](https://developer.andro
 
 ### Download and check the files
 
-1. From the [release page](https://github.com/CitizenEldon/lineageos-sm-t380/releases/tag/24.0-20261127), download all five files into the Platform-Tools folder: the system ZIP, `recovery.img`, `recovery.img.sig`, `releasekey.x509.pem` and `SHA256SUMS`.
+1. From the [release page](https://github.com/CitizenEldon/lineageos-sm-t380/releases/tag/24.0-20261208), download all five files into the Platform-Tools folder: the system ZIP, `recovery.img`, `recovery.img.sig`, `releasekey.x509.pem` and `SHA256SUMS`.
 2. Check that the files arrived intact. Run `sha256sum -c SHA256SUMS` on Linux or `shasum -a 256 -c SHA256SUMS` on macOS; every line must end in `OK`. On Windows, run `Get-FileHash -Algorithm SHA256` on each file and compare the result with the table on the release page.
 3. Check who signed them. Run `openssl x509 -in releasekey.x509.pem -noout -fingerprint -sha256` and compare all 64 characters with the fingerprint on the release page, ignoring colons and capital letters. Stop if they differ.
 4. Check Recovery against that certificate. Run these two commands. The second must print `Verified OK`.
@@ -438,13 +440,23 @@ Do Parts 1 to 4 first. You need [Android Platform-Tools](https://developer.andro
 3. Wait for Recovery to finish. Judge the result on the tablet, not on the computer: the computer’s progress can stop near 47%, and adb can report success even when Recovery rejected the file. The tablet must show `Install from ADB complete` with status `0`. If Recovery asks **Install anyway?**, choose **No**. On a signature error or any other status, stay in Recovery and do not restart.
 4. Only after status `0`, select **Reboot system now**. The first start can take up to 15 minutes. Complete setup and check that **Settings → About tablet** shows LineageOS 24.0.
 
-## Update later
+<a id="update-later"></a>
 
-This is the first public release, so no update between two releases has been tested. A later release will say in its notes whether it can be installed over this one without erasing your data.
+## Update LineageOS
+
+**From 24.0-20261127.** Use a local update to install without erasing the tablet. Have at least 3.5 GB free before downloading so there is room for the ZIP and its two working copies. Keep the tablet plugged in during the update. You need at least 20% battery if the tablet is charging or 30% if it isn’t.
+
+1. On the tablet, open the [December release page](https://github.com/CitizenEldon/lineageos-sm-t380/releases/tag/24.0-20261208). Under **Assets**, download `lineage-24.0-20261208-UNOFFICIAL-gta2swifi.zip` (1.05 GB) to **Downloads**. Leave it unopened.
+2. Open **Settings → System → System updates**. The November release can show **No updates available** or **The update check failed. Try again later.** Open **System update preferences** and turn on **Update recovery** if it is off. This keeps Recovery matched to the installed system. Go back and tap **Install local update**. Tap **Downloads** on the left (if hidden, tap **≡** first), then tap the ZIP.
+3. While **Importing local update…** is on screen, keep the screen awake and stay in **System updates**. At **Update imported**, tap **OK**. Tap the **Dec 8** card marked **LineageOS Local update • Download completed**, then **Install**.
+4. At **Apply update**, tap **OK**. Wait through **Preliminary update preparation**, which can stay at 0% for a short time, and the **Android system update** (**Preparing to update…**) dialog. The tablet restarts in Recovery and returns to Android automatically. Allow several minutes.
+5. Unlock the tablet. Under **Settings → About tablet**, check that **LineageOS version** reads `24.0-20261208-UNOFFICIAL-gta2swifi`. You can now delete the ZIP from **Downloads** to reclaim about 1 GB.
+
+The tested updates kept files and settings. A local update directly from 24.0-20261127 and the keeping of apps you installed are untested; see the [release notes](RELEASE-NOTES.md#not-tested).
+
+**From 24.0-20261208 onward.** Open **Settings → System → System updates** and tap **Check for updates**. If a newer compatible build appears, download it and tap **Install**. The app supports this project’s update list. An update offered and downloaded from that list is untested.
 
 Moving to this release from Samsung software, from a development build of this project or from another ROM always needs a clean install with **Format data**, and a new PIN afterwards. The installer in Part 7 starts only from Samsung Android 9, and Parts 1 to 4 assume Samsung Android too. From anything else, back up, then use these sections of [Install by hand](#install-by-hand) in order: step 2 of [Check the tablet](#check-the-tablet) for the board revision and bootloader, [Download and check the files](#download-and-check-the-files), [Write Recovery](#write-recovery) and [Install the system](#install-the-system).
-
-In the **Updater** app, under **menu → Preferences**, leave **Update recovery** on. It keeps Recovery matched to the installed system.
 
 <a id="return-to-samsung-stock"></a>
 

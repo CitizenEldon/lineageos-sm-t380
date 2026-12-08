@@ -2,15 +2,17 @@
 
 This guide is for developers. It builds and signs LineageOS 24.0 for the 16 GB SM-T380, board revision 05, with Samsung CUD3 firmware, and then tests the result. To install the published release, use the [install guide](../INSTALL.md) instead.
 
-The project has four repositories. This one, called the *hub* below, holds the documents, the installer, the checking tools and the [local manifest](../../local_manifests/gta2swifi.xml). The manifest names the other three: the device tree, the kernel and the vendor repository, which holds an extractor and file lists but no proprietary files.
+The hub holds the installer, tools and manifests. The device and kernel repositories support the tablet. The vendor repository contains the extractor, file lists and generated build definitions. Supply the proprietary files separately.
 
-You need an x86-64 Linux computer with a case-sensitive filesystem, 400 GB of free SSD space and 32 GB of RAM, the Repo tool, Git LFS, the Android host build packages, and the Samsung CUD3 firmware plus the donor files named in the device repository’s `SOURCES.md`. A full build from a fresh public checkout has not been tested on such a computer.
+Two application forks use branch `lineage-24.0` under `CitizenEldon`. The device overlay centers the five default dock icons. Launcher3 removes the space reserved for navigation buttons and hides the taskbar buttons on tablets with hardware keys. Jelly keeps address suggestions in step with typing. Use the upstream app when its branch includes the corresponding fix.
 
-Release **1795815178** passes the signature and content checks for the ZIP and Recovery. Extraction from the listed inputs reproduces all 309 proprietary files and four generated build files. Tablet results are in the [release notes](../RELEASE-NOTES.md).
+You need an x86-64 Linux computer with a case-sensitive filesystem, 400 GB of free SSD space and 32 GB of RAM, the Repo tool, Git LFS, ccache, the Android host build packages, and the Samsung CUD3 firmware plus the donor files named in the device repository’s `SOURCES.md`. A full build from a fresh public checkout has not been tested on such a computer.
 
-## Sync a separate checkout
+The [release manifest](../../local_manifests/release.xml) pins all 1,245 projects used for build **1796736965**. The separate [device manifest](../../local_manifests/gta2swifi.xml) pins six projects at their December commits. The other projects follow your LineageOS checkout.
 
-Start in the hub checkout. The source tree supplies Java and Clang.
+## Sync the release sources
+
+Start in a checkout of this hub at tag `24.0-20261208`. Repo can use the hub itself as its manifest repository. Use a new Android tree so an older local manifest cannot override the pins.
 
 ```bash
 set -e
@@ -18,13 +20,16 @@ hub=$PWD
 tree=$HOME/android/lineage24
 mkdir -p "$tree"
 cd "$tree"
-repo init -u https://github.com/LineageOS/android.git -b lineage-24.0 --git-lfs
-mkdir -p .repo/local_manifests
-cp "$hub/local_manifests/gta2swifi.xml" .repo/local_manifests/
+repo init -u https://github.com/CitizenEldon/lineageos-sm-t380.git \
+  -b refs/tags/24.0-20261208 -m local_manifests/release.xml --git-lfs
 repo sync -c -j4
 ```
 
-The manifest selects the three SM-T380 projects and Sony TimeKeep. The vendor repository supplies the extractor and notices. Stage the CUD3 and donor files listed in the device’s `proprietary-files.txt` files. Take the WCNSS and Venus firmware from `NON-HLOS.bin` in the BL archive. From the Android root, run `vendor/samsung/gta2swifi/extract-files.sh /absolute/path/to/staged-dump`. Record the source revisions, upstream manifest, and uncommitted differences before building.
+Stage the CUD3 and donor files listed in the device repository’s `proprietary-files.txt` files. Take the WCNSS and Venus firmware from `NON-HLOS.bin` in the BL archive. From the Android root, run `vendor/samsung/gta2swifi/extract-files.sh /absolute/path/to/staged-dump`. Check the 309 extracted payloads against the [release hashes](../../local_manifests/vendor-payloads.sha256).
+
+```bash
+(cd vendor/samsung/gta2swifi && sha256sum -c "$hub/local_manifests/vendor-payloads.sha256")
+```
 
 If upstream changes the Settings resources, compare the Battery and Display layouts and row drawables with the originals listed in the device repository’s `SOURCES.md`.
 
@@ -88,15 +93,22 @@ In a separate checkout, mount your prepared signing directory read-only at `vend
 ```bash
 set -eo pipefail
 export OUT_DIR=out-user
+export BUILD_NUMBER=1796736965 BUILD_DATETIME=1796736965
+export TARGET_KERNEL_ADDITIONAL_FLAGS="KBUILD_BUILD_VERSION=6 KBUILD_BUILD_TIMESTAMP='Fri Nov 27 17:28:27 CET 2026'"
+export GOMAXPROCS=8 NINJA_HIGHMEM_NUM_JOBS=1
+# Optional compiler cache.
+export USE_CCACHE=1 CCACHE_EXEC=/usr/bin/ccache CCACHE_DIR="$HOME/.cache/ccache"
 export BUILD_USERNAME=lineage BUILD_HOSTNAME=android-build
 unset WITH_ADB_INSECURE
 source build/envsetup.sh
 lunch lineage_gta2swifi cp2a userdebug
 jar="$OUT_DIR/soong/.intermediates/packages/modules/Connectivity/service/service-connectivity/android_common_apex31/dex/service-connectivity.jar"
+mapfile -t inputs < <(sed "s|^out/|$OUT_DIR/|" "$hub/local_manifests/optimizer-inputs.list")
+m -j8 "${inputs[@]}"
 if [[ -f "$jar" ]]; then mv "$jar" "$(mktemp -d "$OUT_DIR/prior-dex.XXXXXX")/"; fi
 taskset -c 0 build/soong/soong_ui.bash --make-mode -j1 "$jar"
 python3 "$hub/tools/check-connectivity.py" --jar "$jar"
-m -j5 otapackage recoveryimage otatools selinux_policy check_ota_package_signature apksigner dexdump
+m -j8 otapackage recoveryimage otatools check_ota_package_signature dexdump apksigner
 ota="$ANDROID_PRODUCT_OUT/lineage_gta2swifi-ota.zip"
 cert=vendor/lineage-priv/keys/releasekey
 "$OUT_DIR/host/linux-x86/bin/check_ota_package_signature" "$cert.x509.pem" "$ota"
@@ -108,7 +120,7 @@ openssl dgst -sha256 -verify <(openssl x509 -in "$cert.x509.pem" -pubkey -noout)
 
 Inspect the ZIP, Recovery, and embedded Recovery update. Check their signing identities, enforcing policies, USB defaults, and the Connectivity method. Verify that neither image trusts the development host. Expected upstream files include the tethering module’s `test.o`, the Bluetooth scenario JSON, and diagnostic tools.
 
-In build 1795815178, Android and Recovery set `ro.debuggable=0`, `ro.secure=1`, and `ro.adb.secure=1`. On fresh data, Android starts with USB debugging off. Recovery starts authenticated adb on the unlocked tablet. Both images include upstream userdebug policy exceptions for `su`, `backuptool`, `pdt_app`, `qti-testscripts`, and `vendor-qti-testscripts`. Recovery also marks its own process domain permissive. Record the compiled domain list separately from the kernel’s global enforcing state.
+In the public release, Android and Recovery set `ro.debuggable=0`, `ro.secure=1`, and `ro.adb.secure=1`. On fresh data, Android starts with USB debugging off. Recovery starts authenticated adb on the unlocked tablet. Both images include upstream userdebug policy exceptions for `su`, `backuptool`, `pdt_app`, `qti-testscripts`, and `vendor-qti-testscripts`. Recovery also marks its own process domain permissive. Record the compiled domain list separately from the kernel’s global enforcing state.
 
 ## Install a development update
 
@@ -183,7 +195,7 @@ Use the [checks that need a person](#checks-that-need-equipment-or-a-person) bel
 
 ### Record each hands-on check
 
-Use an unlocked 16 GB SM-T380, board revision 05, with CUD3 firmware. Record the build, boot ID, starting settings, and test object. Describe what you saw or heard and mark each result pass, fail, or pending. Restore the settings and remove test files when finished. Compare with the [hardware results](../RELEASE-NOTES.md#what-works) and add new results there.
+Use an unlocked 16 GB SM-T380, board revision 05, with CUD3 firmware. Record the build, boot ID, starting settings, and test object. Describe what you saw or heard and mark each result pass, fail, or pending. Restore the settings and remove test files when finished. Compare your results with the [hardware reference](HARDWARE.md).
 
 ### Checks that need equipment or a person
 
@@ -216,37 +228,13 @@ The checker needs Python 3.8 or later and Android Platform-Tools on Linux or mac
 | Bluetooth and GPS | Use `--bt-name NAME` with a visible peer. Optional Linux pairing uses `--bluez-peer TABLET_MAC` and can create a persistent bond. Use `--bluez-source SOURCE` for incoming audio. For `--outdoors`, start a precise GPS request first. Check for a position fix. Satellite reports alone do not confirm one. |
 | Card and sleep | Use `--sd-inserted` for a backed-up portable card. Use `--suspend` only with USB data disconnected, a working separate debug transport, and a free RTC wake alarm or prepared `--external-wake` fixture. Otherwise use the manual sleep check above. |
 
-## Match the publication sources to the signed files
+## Verify the source checkout
 
-Before building, record the build number and the three clean input repositories. Keep the receipt with the signed files. Set `receipt` to the path for the new receipt and export the chosen `BUILD_NUMBER`.
-
-```bash
-python3 "$hub/tools/source-identity.py" --android "$tree" record "$receipt" --build "$BUILD_NUMBER"
-```
-
-To verify a build, use the clean Android checkouts at the exact three commit IDs in its receipt. Set `publication` to the directory containing the three bare publication copies, `dump` to the fresh stock and donor dump, and `ota` to the signed ZIP. The verifier reads the `lineage-24.0` branch in each copy.
-
-For release **1795815178**, the device release commit edits four Markdown files. Its parent has the device tree in the build receipt. With the publication copies for that release, prepare a temporary directory for the verifier.
+From the Android root, compare each checkout with the release manifest. Git LFS supplies the four WebView APKs. Verify the vendor hashes again after extraction and check the signed ZIP metadata for the target, timestamp, SDK and patch level.
 
 ```bash
-set -e
-publication=$(realpath "$publication")
-inputs=$(mktemp -d)
-device=android_device_samsung_gta2swifi.git
-branch=refs/heads/lineage-24.0
-parent=$(git -C "$publication/$device" rev-parse "${branch}^")
-test "$(git -C "$publication/$device" rev-parse "${parent}^{tree}")" = 1f651f8494e26e042b69cddb6b95a53b91740646
-git init -q --bare "$inputs/$device"
-git -C "$inputs/$device" fetch -q --no-tags "$publication/$device" "$parent:$branch"
-ln -s "$publication/android_kernel_samsung_msm8937.git" "$inputs/"
-ln -s "$publication/proprietary_vendor_samsung_gta2swifi.git" "$inputs/"
-publication=$inputs
+repo forall -e -c 'test "$(git rev-parse HEAD)" = "$REPO_RREV" && git diff --quiet HEAD --'
+unzip -p "$ota" META-INF/com/android/metadata
 ```
 
-Run the check against the receipt and signed files.
-
-```bash
-python3 "$hub/tools/source-identity.py" --android "$tree" verify "$receipt" "$publication" "$dump" --ota "$ota"
-```
-
-The verifier checks the OTA identity, device and kernel trees, extraction lists, and reconstructed vendor file paths, modes, and bytes. Save the result with the build. The release page names the hub commit at which the installer must be checked out. [Install guide](../INSTALL.md) · [Licences](../../README.md#licences)
+The published ZIP identifies `gta2swifi`, SDK 37, patch level `2026-12-01` and timestamp `1796736965`. Rebuilding with your own signing keys produces different signed files. The installer expects the project’s published hashes.
