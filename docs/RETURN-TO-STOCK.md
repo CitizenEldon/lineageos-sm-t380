@@ -8,20 +8,20 @@ One restore was tested on one US (XAR) tablet with Heimdall 2.1.0 on Debian 13 L
 
 ## 1. Get the firmware and tools
 
-Get the firmware (Samsung’s software for your tablet) before installing LineageOS.
+Get the firmware (Samsung’s software for your tablet). If you have not installed LineageOS yet, get it first.
 
 1. Find the three-letter code for the region where the tablet was sold. On Samsung Android, check **Settings → About tablet → Software information → Service provider software version**, or use the entry you wrote down before installation. If you do not have it, find out where the tablet was sold. Reading the region from LineageOS is untested.
 2. Get firmware for **SM-T380**, your region and bootloader **T380DXS4CUD3** (the version of the software that starts the tablet).
-   - Install [Bifrost](https://github.com/zacharee/Bifrost/releases) from its releases page. Enter the model and region, check the version offered, then download the firmware from Samsung.
+   - Install [Bifrost](https://github.com/zacharee/Bifrost/releases) from its releases page. Enter the model and region, check that the version offered includes `T380DXS4CUD3`, then download the firmware from Samsung.
    - For XAR, match system and bootloader `T380DXS4CUD3` and regional version `T380XAR4CUA2`. [Samsung’s version record](https://doc.samsungmobile.com/SM-T380/000175171229/eng.html)
 3. Keep the firmware ZIP on the computer. It contains files whose names start with `AP_`, `BL_`, `CSC_` and `HOME_CSC_`.
 4. Install the tools:
-   - **Heimdall** transfers the software to the tablet. On Windows check the copy installed by the agent with `heimdall version` in PowerShell. On Debian or Ubuntu install `heimdall-flash`. On macOS build it from the [Heimdall source](https://git.sr.ht/~grimler/Heimdall).
+   - **Heimdall** transfers the software to the tablet. On Windows check the copy the agent installed for the LineageOS installation with `heimdall version` in PowerShell. On Debian or Ubuntu install `heimdall-flash`. On macOS build it from the [Heimdall source](https://git.sr.ht/~grimler/Heimdall).
    - **[LZ4](https://github.com/lz4/lz4/releases)** to unpack `.lz4` files, and **Python 3** to check the storage layout.
    - A program that opens tar archives (bundles of files, like ZIPs). On Windows, [7-Zip](https://www.7-zip.org/) opens a `.tar.md5` file through **right-click → 7-Zip → Open archive**.
-   - Android Platform-Tools if you want to use its USB command, adb, instead of the tablet buttons in step 4.
+   - Android Platform-Tools if you want to use its USB command, adb, instead of the tablet buttons in section 4.
 
-If you use Odin, you still need Heimdall for the storage check in step 4. Get Odin from a Samsung service source you trust. It must support Samsung’s LZ4 files.
+If you use Odin, you still need Heimdall for the storage check in section 4. Get Odin from a Samsung service source you trust. It must support Samsung’s LZ4 files.
 
 ## 2. Prepare the tablet
 
@@ -65,13 +65,13 @@ In Download Mode the tablet accepts software over USB. Before writing anything, 
    py -3 -c "import hashlib, pathlib, sys; f=pathlib.Path('GTA2SWIFI_SEA_OPEN.pit').read_bytes(); live=pathlib.Path('live.pit').read_bytes(); sys.exit(0 if hashlib.sha256(f).hexdigest()=='d9b076d2482894de7413192ad05bbc483a4d87de8c02a3781954c8277bdaf38d' and live.startswith(f) and not any(live[len(f):]) else 'PIT mismatch: stop')"
    ```
 
-   A match prints nothing. At `PIT mismatch: stop`, stop without writing. Hold **Power + Volume Down** to leave Download Mode.
+   A match prints nothing. If the command prints `PIT mismatch: stop`, stop without writing and hold **Power + Volume Down** to leave Download Mode.
 
 Other regions have no tested comparison. The two tables must match byte for byte except for zeros Heimdall adds at the end of the tablet’s table. If you cannot confirm that, stop before writing and [ask for help in an issue](https://github.com/CitizenEldon/lineageos-sm-t380/issues). Include your sales region.
 
 ## 5. Write the six images
 
-Choose one method. Keep the terminal output and leave the cable connected until the transfer ends. If either transfer fails, stop and leave the tablet in Download Mode. Do not start a partly written system. There is no tested next step.
+Choose one method. Keep the terminal output and leave the cable connected until the transfer ends. If the transfer fails with either method, stop and leave the tablet in Download Mode. Do not start a partly written system. There is no tested next step.
 
 ### Heimdall (tested on Linux)
 
@@ -88,7 +88,7 @@ Stay in the Download Mode session from step 4. Heimdall restores on Windows and 
    lz4 -d cache.img.ext4.lz4 cache.img.ext4
    ```
 
-   Use the four unpacked `.ext4` files as they are.
+   Use the four unpacked `.ext4` files as they are, without converting them.
 2. Write all six in one command:
 
    ```text
