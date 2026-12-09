@@ -11,7 +11,7 @@ Release **24.0-20261208**, build **1796736965**: Android 17 with the 1 December 
 - A fresh Home screen shows five centered dock icons: Calendar, Gallery, Music, Browser and Camera. An update keeps your own layout.
 - Setup for a new user or guest no longer shows on-screen navigation buttons after **Skip**.
 - Browser stays open while you type an address.
-- **System updates** reads this project’s update list. To update from 24.0-20261127, use **Install local update** without a factory reset. [Update instructions](INSTALL.md#update-lineageos)
+- **System updates** reads this project’s update list. To update from 24.0-20261127, use **Install local update**; it needs no factory reset. This route from 24.0-20261127 is untested (see [Not tested](#not-tested)). [Update instructions](INSTALL.md#update-lineageos)
 
 ## Supported tablet
 
@@ -20,8 +20,8 @@ Galaxy Tab A 8.0 (2017) Wi-Fi, model **SM-T380**, 16 GB, board revision **05**, 
 ## What you give up
 
 - **Your data.** A first install erases the tablet.
-- **The Knox flag.** Installing other software sets Samsung’s Knox warranty flag for good. A return to Samsung software does not clear it.
-- **Start-up checking.** The bootloader stays unlocked and Android Verified Boot is off, so the tablet does not check its software at each start. Someone holding the tablet could replace Android and capture your PIN.
+- **The Knox flag.** A first install permanently sets Samsung’s Knox warranty flag. A return to Samsung software does not clear it.
+- **Start-up checking.** After the install, the bootloader stays unlocked and Android Verified Boot is off, so the tablet does not check its software at each start. Someone holding the tablet could replace Android and capture your PIN.
 - **Certification.** Banking, work and streaming apps may refuse to run, because the tablet cannot prove that its keys are protected by hardware.
 
 A screen lock still protects your files. After a restart they stay locked until you enter your PIN, pattern or password. Samsung’s secure hardware holds app keys and checks the PIN. Whether that hardware also enforces the delay after a wrong PIN is unverified.
@@ -37,7 +37,7 @@ A screen lock still protects your files. After a restart they stay locked until 
 | GPS | Finds a position outdoors in about 5 seconds with assisted GPS on. | — |
 | Cameras | Both cameras take photos. On development builds, both record 1080p video with mono sound. | Auto flash fires readily indoors. |
 | Video playback | H.264, 8-bit HEVC, VP9 and AV1; Widevine L3. | Gallery shows a black screen for 10-bit HDR10 HEVC video. Commercial streaming services are untested. Apps need a 64-bit ARM version. |
-| Storage | microSD cards. | File access on a physical USB drive is untested. The tablet cannot open the tested HFS+ drive. |
+| Storage | microSD cards. | File access on a physical USB drive is untested. The tablet could not open the one HFS+ drive tested. |
 | Backups | Seedvault backs up and restores app data. | A full-device restore is untested. |
 | Sleep and battery | Deep sleep with Wi-Fi on. Screen-off drain on Wi-Fi is about 0.44% an hour. | A USB data connection keeps the tablet awake. |
 | Other | Screen recording with sound, PDF printing, several users and guests. | — |
@@ -58,7 +58,7 @@ You can stop charging at a level you choose. Open **Settings → Battery → Cha
 - **PIN entry is slow to respond.** Wait until the keypad has fully appeared. For faster feedback, open **Settings → Security & privacy → Device unlock → Screen lock** and turn on **Enhanced PIN privacy**.
 - **Animations feel slow.** To shorten them, tap **Settings → About tablet → Build number** seven times, open **Settings → System → Developer options** and set the three animation scales to **.5x**.
 - **A forced restart from Recovery can return to Recovery.** Select **Reboot system now** to start Android.
-- **Camera has a small landscape preview**, 636 × 477 pixels on the 1280 × 800 screen. Once, Camera closed when reopened; opening it again worked.
+- **Camera has a small landscape preview**, 636 × 477 pixels on the 1280 × 800 screen. In one test, Camera closed when reopened; opening it again worked.
 - **On earlier builds, Browser sometimes shows a grey Play button on web pages that use the camera.** Install another browser for those pages.
 - **Three settings are missing on purpose.** Battery has no **Battery light**. Display has no **Colors** and no **Auto-rotate screen**; use **Rotation settings**.
 - **Display details.** The charging animation looks grainy, and thin curves can look stepped; the screen has about 189 pixels per inch.
@@ -69,7 +69,7 @@ You can stop charging at a level you choose. Open **Settings → Battery → Cha
 - A tablet that has never been unlocked, including the first setting of the Knox flag.
 - A complete first install of this release. The last complete install used 24.0-20261127 on Windows 11.
 - A first install from Linux or macOS.
-- A local update directly from 24.0-20261127. The update from that release ran through Recovery; **Install local update** ran between December builds.
+- A local update directly from 24.0-20261127. The tested update from that release was installed through Recovery; **Install local update** was tested only between December builds.
 - An update offered and downloaded from the update list.
 - Whether an update keeps apps you installed.
 - Video recording on this release.
