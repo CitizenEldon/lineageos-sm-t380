@@ -16,28 +16,28 @@
     "sha256": "cd0eeff7d97152283dc199f7be083fdd2e738bb47024da244b4c036f9b759cb5"
   },
   "README.md": {
-    "bytes": 3694,
-    "sha256": "db8efa8b84a0c4d8dc21000cf4cd6a3d2512b6b01092ed4a5029335dce059a08"
+    "bytes": 3891,
+    "sha256": "179318e643ef5fda5eaa1846ca97864f208e8941641a37d3aa9e3dd7424cf860"
   },
   "docs/AGENT-INSTALL.md": {
     "bytes": 6260,
     "sha256": "785dc228fc61ba78a825ce715ad33c28762b2dea9f635a288f1997210586997e"
   },
   "docs/INSTALL.md": {
-    "bytes": 43292,
-    "sha256": "733d238c8769021dafc986e52bba01d6dbb44e678a9b368e1dbedf1f12723221"
+    "bytes": 43655,
+    "sha256": "61ea88d007332be828dd088aa2dcc7f5a5d12284071ef9f43884261bf932c2b2"
   },
   "docs/RELEASE-NOTES.md": {
-    "bytes": 6556,
-    "sha256": "2121ab59b4f392ce8a7ae81ecdbcdf3997842d463eb68bfbda4e8d5203c26a91"
+    "bytes": 6689,
+    "sha256": "74174f0b71e3559bdd268a53c9df41c042e30a3dec86730d9e78ea5fe3dc5345"
   },
   "docs/RETURN-TO-STOCK.md": {
     "bytes": 9452,
     "sha256": "52b229ec2c286028af65eaca13bfa18433c1d461968e76f41bf4a499ae001f6c"
   },
   "docs/dev/BUILD.md": {
-    "bytes": 17693,
-    "sha256": "783ae8e4d53530b0a4e3205db576e743b45ec3dbb7c6afca35a394f45fef8381"
+    "bytes": 18878,
+    "sha256": "43260151b8a0537d36c00a2e872c812a56d0052d9a68476702de6ca70b58f031"
   },
   "docs/dev/HARDWARE.md": {
     "bytes": 7296,
