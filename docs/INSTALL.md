@@ -2,9 +2,9 @@
 
 Use this guide to replace Samsung Android 9 with LineageOS 24.0 (Android 17), release **24.0-20261208**, on the Galaxy Tab A 8.0 (2017) Wi-Fi.
 
-If you already run 24.0-20261127, skip to [Update LineageOS](#update-lineageos).
+If the tablet already runs LineageOS 24.0-20261127, skip to [Update LineageOS](#update-lineageos).
 
-> A first install erases everything and permanently marks the tablet as modified. If it stops halfway, you may need to finish the install or restore Samsung software before the tablet will start. Follow the parts in order. If a screen or result differs, stop and see [If a step fails](#if-a-step-fails).
+> A first install erases everything and permanently marks the tablet as modified. If it stops halfway, you may need to finish the install or restore Samsung software before the tablet will start. Follow the parts in order. If a screen or result differs from this guide, stop and see [If a step fails](#if-a-step-fails).
 
 ## How the install works
 
@@ -12,14 +12,14 @@ An AI agent, such as OpenCode, Claude Code or Codex, runs commands on your compu
 
 A complete first install of this release is [untested](RELEASE-NOTES.md#not-tested). If you cannot use the installer, see [Install by hand](#install-by-hand).
 
-You need a working agent and must type commands exactly as shown. If the install fails after the erase, recovery takes more commands. Help from an agent at that point is untested. If you cannot accept that risk, do not start.
+You need a working agent and must type commands exactly as shown. If the install fails after the erase, getting the tablet working again takes more commands. Help from an agent at that point is untested. If you cannot accept that risk, do not start.
 
 ## Part 1. Check that your tablet is supported
 
 Do these checks on the tablet while it still runs Samsung Android.
 
 1. Open **Settings → About tablet**. Continue only if the model number is **SM-T380**. Stop for **SM-T385** (LTE).
-2. Open **Settings → About tablet → Software information**. **Android version** must be **9**. For an earlier version, use **Settings → Software update** first. An update is irreversible and may replace the bootloader (the program that starts the tablet) with an unsupported version.
+2. Open **Settings → About tablet → Software information**. **Android version** must be **9**. If it shows an earlier version, update it first with **Settings → Software update**. A Samsung update is irreversible and may replace the bootloader (the program that starts the tablet) with an unsupported version.
 3. Use the 16 GB model. If you are unsure, the installer checks the size at its second confirmation (checkpoint 2) and stops on a mismatch.
 
 At checkpoint 2 the installer also checks the board revision (**05**) and bootloader (**T380DXS4CUD3**) before it writes anything. Settings does not show these values. The installer stops if either differs. If Samsung supplies a newer bootloader for your region, there may be no supported way to install this release.
@@ -29,8 +29,8 @@ Only the US sales region (XAR) has been tested, on one tablet.
 ## Part 2. Know what you give up
 
 - A first install erases your apps, photos, files, accounts and settings.
-- Installing sets the **Knox flag**, Samsung’s permanent record of modified software. Restoring Samsung software cannot clear it or bring back erased data. Samsung services that depend on Knox can stop working.
-- The bootloader stays unlocked and stops checking the software at startup. Someone holding the tablet could replace Android and capture your PIN.
+- A first install sets the **Knox flag**, Samsung’s permanent record of modified software. Restoring Samsung software cannot clear it or bring back erased data. Samsung services that depend on Knox can stop working.
+- After the install, the bootloader stays unlocked and stops checking the software at startup. Someone holding the tablet could replace Android and capture your PIN.
 - Banking, work and streaming apps that require certification may refuse to run.
 - This release does not include Google apps or the Play Store.
 - [Returning to Samsung software](RETURN-TO-STOCK.md) is tested only on Linux.
@@ -52,7 +52,7 @@ The [release notes](RELEASE-NOTES.md) list what works, what does not and what wa
 
 1. Copy your photos, downloads, documents, app backups and account recovery codes to the second device. Move apps that produce sign-in codes, such as authenticator apps, to another device first. Open a few of the copies there to check that they are readable.
 2. Sign in to your Google and Samsung accounts on another device to check the passwords. You remove both accounts from the tablet at checkpoint 4.
-3. Under **Settings → About tablet → Software information**, write down **Service provider software version**. This path is unverified. If it differs, search Settings. If the entry is missing, record the region as unknown. Use the [firmware guide](RETURN-TO-STOCK.md#1-get-the-firmware-and-tools) to identify your sales region and download the matching firmware now.
+3. Under **Settings → About tablet → Software information**, write down **Service provider software version**. This menu path is unverified. If the entry is not there, search Settings for it. If Settings has no such entry, record the region as unknown. Use the [firmware guide](RETURN-TO-STOCK.md#1-get-the-firmware-and-tools) to identify your sales region and download the matching firmware now.
 4. Remove the microSD card if present.
 5. Charge the battery to at least 50%. The installer stops below that.
 6. Connect the tablet to Wi-Fi and leave automatic date and time on.
@@ -132,9 +132,9 @@ Part 7 creates a separate folder, `sm-t380`. The installer refuses to mix a rehe
 
 ## Part 7. Install
 
-Start with the tablet on, unlocked and beside the computer. At checkpoint 2, plug it in. Leave it connected until checkpoint 10 (`STATUS-0`) succeeds.
+Start with the tablet on, its screen unlocked, and beside the computer. At checkpoint 2, plug it in. Leave it connected until checkpoint 10 (`STATUS-0`) succeeds.
 
-Before checkpoint 5, you turn on USB debugging and OEM unlocking and remove your accounts. The installer has written nothing yet. **Confirming `DOWNLOAD` at checkpoint 5 authorizes the Recovery write.** Windows may ask for a driver at checkpoint 6 first. The write permanently sets Knox, without another confirmation. Samsung Android and your data are still on the tablet.
+Before checkpoint 5, you turn on USB debugging and OEM unlocking and remove your accounts. The installer has written nothing yet. **Confirming `DOWNLOAD` at checkpoint 5 authorizes the Recovery write.** The installer writes Recovery after checkpoint 5, or on Windows after checkpoint 6 if it asks for a driver change there. The write permanently sets Knox, and the installer asks for no separate Knox confirmation. After the write, Samsung Android and your data are still on the tablet.
 
 Do checkpoints 8–11 in one sitting. Checkpoint 8 erases your data. Until checkpoint 10 succeeds, the tablet has no working Android. Allow about three minutes for the transfer and up to 15 minutes for the first start.
 
@@ -190,7 +190,7 @@ Each numbered item gives the word to type **after** you do the action and check 
 
    A first unlock is untested. This is the only unlocking step. Read any unfamiliar prompt before agreeing. If you do not understand it, cancel and type `STOP`. The installer has written nothing yet.
 
-   The next checkpoint, with no `STEP` line.
+   The next checkpoint appears. No `STEP` line is printed.
 
 5. **`DOWNLOAD`** [Enter Download Mode](#enter-download-mode) and read its screen before confirming. Your answer authorizes the Recovery write that sets Knox.
 
@@ -257,7 +257,7 @@ For installation, change the driver only if the installer asks. Heimdall needs W
 
 ### Start LineageOS Recovery
 
-Start in Download Mode after the Recovery write. Keep the cable connected. Read all five steps before pressing the buttons.
+Begin with the tablet in Download Mode, where the Recovery write leaves it. Keep the cable connected. Read all five steps before pressing the buttons.
 
 1. Hold **Power + Home + Volume Down** for about seven seconds, until the screen goes black.
 2. The moment it goes black, keep **Power** and **Home** held and move your finger from **Volume Down** to **Volume Up**.
@@ -275,7 +275,7 @@ Other outcomes:
 
 | What appears | What to do |
 | --- | --- |
-| Samsung Android starts, or Samsung’s own Recovery opens | Type `SAMSUNG` and the code. The installer returns to checkpoint 5 to write Recovery again. Power off first, normally from Samsung Android or with the power-off entry in Samsung’s Recovery. You have one retry per attempt. If it happens again, type `STOP` and begin a new attempt. |
+| Samsung Android starts, or Samsung’s own Recovery opens | Type `SAMSUNG` and the code. The installer returns to checkpoint 5 to write Recovery again. To enter Download Mode for checkpoint 5, first power the tablet off, either from Samsung Android or with the power-off entry in Samsung’s Recovery. You have one retry per attempt. If it happens again, type `STOP` and begin a new attempt. |
 | The Download Mode warning screen | Press **Volume Up** once to enter Download Mode, then repeat the button sequence from step 1. Do not press Volume Down at the warning: that starts Samsung Android. Nothing is written during this step. |
 | A LineageOS Recovery with other title lines | Type `STOP`. It is not the Recovery of this release. Select **Reboot system now** to start Samsung Android. |
 
@@ -293,7 +293,7 @@ Keep the cable connected during a transfer. Recovery, Download Mode and the inst
 
 After fixing the cause, start the agent in a normal PowerShell window and tell it: `Go into the sm-t380 folder, run the installer with --status and show me its last line.` At `NEED HUMAN`, continue at the named checkpoint. At `STOP`, follow [If the installer stops](#if-the-installer-stops). For an uncertain write, check the [last completed action](#if-the-installer-stops) before doing anything on the tablet.
 
-Recovery from a lost cable, interrupted transfer, failed format or rejected file is untested on a tablet.
+Resuming after a lost cable, an interrupted transfer, a failed format or a rejected file is untested on a tablet.
 
 | What you see | What to do |
 | --- | --- |
