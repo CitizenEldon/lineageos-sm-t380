@@ -240,15 +240,35 @@ def identify():
         scale = re.search(r"(?m)^\s*scale: (\d+)\s*$", battery)
         if not (level and scale and int(scale[1]) == 100 and 50 <= int(level[1]) <= 100):
             stop("Charge the tablet to at least 50 percent and verify the battery reading.")
-        # The 16 GB model has an 11,358,154,752-byte data partition. Allow for
-        # filesystem overhead when reading its mounted capacity as the shell user.
+        # BOOT, RECOVERY, SYSTEM, CACHE and HIDDEN are fixed-size partitions per
+        # the gta2swifi PIT (confirmed against a public 16 GB SM-T380 Heimdall
+        # PIT dump, which matches this device tree's BoardConfig byte-for-byte).
+        # USERDATA is declared in the PIT with a block count of 0, meaning
+        # "fill to the end of the physical disk" -- it is the only partition
+        # that scales with total storage. The 16 GB model's data partition is
+        # 11,358,154,752 bytes. A reported 32 GB SM-T380 unit (same board
+        # revision 5, same bootloader T380DXS4CUD3) was independently observed
+        # with a ~25 GB data partition (see upstream issue #2), consistent
+        # with that math (~29.3 GiB physical disk minus ~4.04 GiB of fixed
+        # partitions). Accept either known SKU's range; allow for filesystem
+        # overhead when reading the mounted capacity as the shell user.
+        #
+        # NOT CONFIRMED: no 32 GB SM-T380 PIT dump has been directly compared
+        # against the 16 GB reference. This widens the check on the strength
+        # of the PIT's own "USERDATA fills remainder" convention plus one
+        # matching field report, not a verified partition-table diff. Flashing
+        # a 32 GB unit assumes BOOT/RECOVERY/SYSTEM/CACHE/HIDDEN are identical
+        # in size/position to the 16 GB layout on that hardware.
         capacity = run(["adb", "-s", serial, "shell", "stat", "-f", "-c", "%b:%S", "/data"],
                        "Cannot read the mounted data filesystem size.").strip()
         counts = re.fullmatch(rb"([0-9]+):([0-9]+)", capacity)
         if not counts:
             stop("Cannot interpret the mounted data filesystem size.")
-        if not 9 * 1024**3 <= int(counts[1]) * int(counts[2]) <= 11 * 1024**3:
-            halt("Data filesystem size is outside the expected range for the 16 GB SM-T380.")
+        data_bytes = int(counts[1]) * int(counts[2])
+        sixteen_gb_range = 9 * 1024**3 <= data_bytes <= 11 * 1024**3
+        thirty_two_gb_range = 23 * 1024**3 <= data_bytes <= 27 * 1024**3
+        if not (sixteen_gb_range or thirty_two_gb_range):
+            halt("Data filesystem size is outside the expected range for the 16 GB or 32 GB SM-T380.")
     return serial
 
 def matches_serial(device, serial):
